@@ -53,6 +53,26 @@ Deploy `backend/` and `frontend/` as two Vercel projects.
 
 Uploaded documents are limited to 1 MB each (JPG, PNG or PDF) so a full application stays under Vercel's request size limit.
 
+## Requirements coverage
+
+| Requirement | Where |
+|---|---|
+| React Hooks (state, forms, dynamic content) | `useState`/`useEffect` in every page, e.g. `frontend/src/pages/student/ApplyPage.tsx` (form state, validation), `ApplicantsPage.tsx` (debounced search) |
+| React Router DOM (pages, navigation) | `frontend/src/App.tsx` (routes), `components/ProtectedRoute.tsx` (role guards), `components/AppLayout.tsx` (nav links) |
+| Zustand (global state) | `frontend/src/stores/authStore.ts` (signed-in user), `stores/applicantFilterStore.ts` (faculty filters shared by dashboard and list) |
+| Axios (API calls) | `frontend/src/lib/httpClient.ts` (CSRF + token refresh), `src/api/authApi.ts`, `src/api/applicationsApi.ts` |
+| Tailwind CSS (responsive UI) | All components; mobile menu in `AppLayout.tsx`, responsive grids and tables in the pages |
+| A. Login and authentication | Sign up → email code → sign in (`pages/public/*`), JWT cookies on the backend |
+| B. Two user types | Student (`User`) and Faculty (`Admin`) |
+| C. Different permissions | Students: apply, view own, withdraw. Faculty: dashboard, list, review, decide, resend letter. Enforced by `requireStudent` / `requireAdmin` in `backend/api/routes/application.routes.ts` |
+| D. Multiple pages | 12 routes: home, sign-in, sign-up, verify, forgot/reset password, student home, apply, faculty dashboard, applicants, applicant detail, 404 |
+| E. Hooks + Zustand state | See above |
+| F. Axios backend communication | See above |
+| G. Responsive interface | Tested at 375 px (phone) and desktop |
+| H. Validation and error handling | Client: field-level errors on every form. Server: Zod DTOs, file type/size limits, friendly error messages (`src/lib/errors.ts`) |
+| I. Main processes | Apply → wait → faculty decides → letter emailed and shown to student |
+| J. Submit, retrieve, update, manage | Create (submit), read (my application, lists, detail), update (decision, resend letter), delete (withdraw) |
+
 ## License
 
 MIT — based on [express-next-auth-kit](https://github.com/Tobikun11-Arch/express-next-auth-kit). See [LICENSE](LICENSE).
