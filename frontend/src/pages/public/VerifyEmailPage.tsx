@@ -70,7 +70,7 @@ export default function VerifyEmailPage() {
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={6}
-              className={`${inputClass} text-center text-lg tracking-[0.5em]`}
+              className={`${inputClass} text-center tracking-[0.5em]`}
               value={code}
               onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
             />

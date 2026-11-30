@@ -1,7 +1,10 @@
 import {Link} from 'react-router-dom';
 import {PROGRAMS, PROGRAM_NAMES} from '../../lib/enrollment';
-import {buttonClass, secondaryButtonClass} from '../../components/FormField';
 import {homePathFor, useAuthStore} from '../../stores/authStore';
+
+const HERO_BUTTON = 'inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold';
+const HERO_PRIMARY = `${HERO_BUTTON} bg-white text-brand-900 hover:bg-brand-50`;
+const HERO_SECONDARY = `${HERO_BUTTON} border border-white/40 text-white hover:bg-white/10`;
 
 const STEPS = [
   {title: 'Create an account', text: 'Sign up and verify your email.'},
@@ -26,15 +29,15 @@ export default function HomePage() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           {user ? (
-            <Link to={homePathFor(user)} className={`${buttonClass} bg-white !text-brand-900 hover:bg-brand-50`}>
+            <Link to={homePathFor(user)} className={HERO_PRIMARY}>
               Go to my page
             </Link>
           ) : (
             <>
-              <Link to="/sign-up" className={`${buttonClass} bg-white !text-brand-900 hover:bg-brand-50`}>
+              <Link to="/sign-up" className={HERO_PRIMARY}>
                 Apply now
               </Link>
-              <Link to="/sign-in" className={`${secondaryButtonClass} border-white/40 bg-transparent !text-white hover:bg-white/10`}>
+              <Link to="/sign-in" className={HERO_SECONDARY}>
                 Sign in
               </Link>
             </>

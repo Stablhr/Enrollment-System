@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {listApplications} from '../../api/applicationsApi';
 import type {ApplicationList} from '../../api/applicationsApi';
-import {Alert, cardClass, inputClass, secondaryButtonClass} from '../../components/FormField';
+import {Alert, inputClass, secondaryButtonClass} from '../../components/FormField';
 import {Spinner} from '../../components/Spinner';
 import {StatusBadge} from '../../components/StatusBadge';
 import {PROGRAMS, STATUS_LABELS, STATUSES, formatDate, fullName} from '../../lib/enrollment';
@@ -105,7 +105,7 @@ export default function ApplicantsPage() {
       {!data && !error && <Spinner label="Loading applicants…" />}
 
       {data && (
-        <div className={`${cardClass} overflow-hidden p-0`}>
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           {data.items.length === 0 ? (
             <p className="p-8 text-center text-sm text-slate-500">No applicants match these filters.</p>
           ) : (
