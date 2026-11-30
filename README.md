@@ -22,7 +22,7 @@ Requirements: Node.js 18+, a MongoDB connection string, and SMTP credentials (fo
    ```bash
    cd backend
    npm install
-   cp .env.example .env      # fill in MONGO_URI, JWT secrets, SMTP_*, CORS_ORIGINS=http://localhost:5173
+   cp .env.example .env      # fill in MONGO_URI, JWT secrets, SMTP_*, CORS_ORIGINS=http://localhost:3000
    npm run seed:admin        # creates the faculty account from SEED_ADMIN_* in .env
    npm run dev               # http://localhost:5000
    ```
@@ -31,7 +31,7 @@ Requirements: Node.js 18+, a MongoDB connection string, and SMTP credentials (fo
    cd frontend
    npm install
    cp .env.example .env      # VITE_API_URL=http://localhost:5000/api
-   npm run dev               # http://localhost:5173
+   npm run dev               # http://localhost:3000
    ```
 3. Sign in as faculty with the seeded account, or sign up as a student.
 
