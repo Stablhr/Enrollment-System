@@ -2,6 +2,7 @@ import {useState} from 'react';
 import type {ReactNode} from 'react';
 import {Link, NavLink, Outlet, useLocation, useNavigate} from 'react-router-dom';
 import {PROGRAMS} from '../lib/enrollment';
+import {LogoMark} from './LogoMark';
 import {useAuthStore} from '../stores/authStore';
 
 const YEAR = new Date().getFullYear();
@@ -20,8 +21,9 @@ const LINKS = {
 
 export function Logo() {
   return (
-    <Link to="/" className="text-xl font-bold tracking-tight text-white">
-      enroll<span className="text-brand-600">.</span>
+    <Link to="/" className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-white" aria-label="CVUS home">
+      <LogoMark />
+      CVUS
     </Link>
   );
 }
@@ -141,7 +143,7 @@ export function AppLayout() {
             </li>
           </FooterColumn>
         </div>
-        <p className="border-t border-edge/60 py-5 text-center text-xs text-dim">© {YEAR} Enrollment System</p>
+        <p className="border-t border-edge/60 py-5 text-center text-xs text-dim">© {YEAR} CVUS</p>
       </footer>
     </div>
   );

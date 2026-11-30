@@ -6,7 +6,7 @@ type DecisionLetterParams = {
   remarks?: string;
 };
 
-const APP_NAME = 'Enrollment System';
+const APP_NAME = 'CVUS';
 
 function escapeHtml(value: string) {
   return value

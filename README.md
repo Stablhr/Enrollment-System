@@ -1,6 +1,6 @@
-# Enrollment System
+# CVUS
 
-A college enrollment system. **Students** sign up, fill in an application for a program and upload their requirements. **Faculty** review every application, mark each student as qualified or not qualified, and the student automatically receives a confirmation letter by email and on their page.
+CVUS is a college enrollment system. **Students** sign up, fill in an application for a program and upload their requirements. **Faculty** review every application, mark each student as qualified or not qualified, and the student automatically receives a confirmation letter by email and on their page.
 
 Programs: BSIT, BSCS, BSBA, BSBM, HRM, Education, Multimedia Arts, Contemporary Music, Accounting, Criminology.
 

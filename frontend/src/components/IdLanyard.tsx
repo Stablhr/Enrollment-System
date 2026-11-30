@@ -1,5 +1,6 @@
 import {useEffect, useRef} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
+import {LogoMark} from './LogoMark';
 
 // Sample student shown on the card (fictional).
 const SAMPLE = {
@@ -43,8 +44,10 @@ function CardFront() {
       {/* slot where the lanyard clip goes through */}
       <div className="relative bg-brand-600 px-4 pb-3 pt-5 sm:pt-6">
         <span className="absolute left-1/2 top-2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-[#0d4f7a]" />
-        <p className="text-sm font-bold text-brand-900 sm:text-base">
-          enroll<span className="text-white">.</span>
+        <p className="flex items-center gap-1.5 text-sm font-bold text-brand-900 sm:text-base">
+          {/* inverted mark so it shows on the cyan band */}
+          <LogoMark className="h-5 w-5" tile="#0a1620" ink="#1ea7ff" />
+          CVUS
         </p>
         <p className="text-[10px] font-medium text-brand-900/80 sm:text-xs">Student identification</p>
       </div>
