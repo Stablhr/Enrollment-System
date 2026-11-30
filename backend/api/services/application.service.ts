@@ -18,6 +18,10 @@ function notFound() {
   return new ApiError(404, ErrorCodes.APPLICATION_NOT_FOUND, 'Application not found');
 }
 
+function applicationExists() {
+  return new ApiError(409, ErrorCodes.APPLICATION_EXISTS, 'You already have an active application');
+}
+
 function assertId(id: string) {
   if (!mongoose.isValidObjectId(id)) throw notFound();
 }
@@ -44,9 +48,7 @@ export const applicationService = {
       throw new ApiError(400, ErrorCodes.VALIDATION_ERROR, 'All four documents are required');
     }
 
-    if (await applicationRepository.findActiveByStudent(studentId)) {
-      throw new ApiError(409, ErrorCodes.APPLICATION_EXISTS, 'You already have an active application');
-    }
+    if (await applicationRepository.findActiveByStudent(studentId)) throw applicationExists();
 
     const student = await userRepository.findById(studentId);
     if (!student) throw new ApiError(401, ErrorCodes.UNAUTHORIZED, 'Account not found');
@@ -71,6 +73,7 @@ export const applicationService = {
       });
     } catch (error) {
       await applicationFileRepository.deleteMany(fileIds);
+      if ((error as {code?: number}).code === 11000) throw applicationExists();
       throw error;
     }
   },

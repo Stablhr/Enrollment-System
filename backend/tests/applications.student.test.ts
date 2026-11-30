@@ -114,6 +114,14 @@ describe('POST /api/applications', () => {
     expect(files.createMany).not.toHaveBeenCalled();
   });
 
+  it('concurrent submit hits the unique index → 409 APPLICATION_EXISTS and its files are removed', async () => {
+    apps.create.mockRejectedValue(Object.assign(new Error('E11000 duplicate key'), {code: 11000}));
+    const res = await submit();
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('APPLICATION_EXISTS');
+    expect(files.deleteMany).toHaveBeenCalledTimes(1);
+  });
+
   it('missing photo → 400 "All four documents are required"', async () => {
     const res = await submit({skip: 'photo'});
     expect(res.status).toBe(400);

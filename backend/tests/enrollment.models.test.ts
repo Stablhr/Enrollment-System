@@ -49,6 +49,13 @@ describe('ApplicationModel validation', () => {
     expect(err?.errors.contactNumber).toBeDefined();
   });
 
+  it('has a unique index allowing one pending application per student', () => {
+    const index = ApplicationModel.schema
+      .indexes()
+      .find(([fields, opts]) => fields.student === 1 && opts?.unique);
+    expect(index?.[1]).toMatchObject({unique: true, partialFilterExpression: {status: 'pending'}});
+  });
+
   it('status defaults to pending and letterSent to false', () => {
     const app = new ApplicationModel(validApplication());
     expect(app.status).toBe('pending');

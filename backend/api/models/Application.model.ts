@@ -79,6 +79,8 @@ const ApplicationSchema = new Schema<ApplicationDocument>(
 
 ApplicationSchema.index({student: 1, createdAt: -1});
 ApplicationSchema.index({status: 1});
+// Closes the race where two simultaneous submits both pass the service's "already active?" check.
+ApplicationSchema.index({student: 1}, {unique: true, partialFilterExpression: {status: 'pending'}});
 
 export const ApplicationModel = mongoose.model<ApplicationDocument>(
   'Application',
