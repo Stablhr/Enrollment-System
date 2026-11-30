@@ -3,6 +3,7 @@ import type {ChangeEvent, FormEvent} from 'react';
 import {Link, useNavigate, useSearchParams} from 'react-router-dom';
 import {Alert, FormField, buttonClass, cardClass, inputClass} from '../../components/FormField';
 import {PasswordInput} from '../../components/PasswordInput';
+import {PasswordRules} from '../../components/PasswordRules';
 import {resendPasswordResetCode, resetPassword} from '../../api/authApi';
 import {getFriendlyErrorMessage} from '../../lib/errors';
 import {codeError, emailError, hasErrors, passwordError} from '../../lib/validation';
@@ -62,7 +63,7 @@ export default function ResetPasswordPage() {
       value,
       onChange: (e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value),
       'aria-invalid': !!errors[id],
-      'aria-describedby': `${id}-error`
+      'aria-describedby': id === 'password' ? 'password-error password-rules' : `${id}-error`
     };
     return (
       <FormField id={id} label={label} error={errors[id]}>
@@ -86,6 +87,7 @@ export default function ResetPasswordPage() {
           {input('email', 'Email', email, setEmail, 'email')}
           {input('code', 'Reset code', code, v => setCode(v.replace(/\D/g, '').slice(0, 6)))}
           {input('password', 'New password', password, setPassword, 'password')}
+          <PasswordRules id="password-rules" password={password} />
           {input('confirm', 'Confirm new password', confirm, setConfirm, 'password')}
           <button type="submit" className={`${buttonClass} w-full`} disabled={submitting}>
             {submitting ? 'Saving…' : 'Reset password'}

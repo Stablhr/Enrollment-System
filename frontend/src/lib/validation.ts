@@ -8,14 +8,17 @@ export function emailError(value: string) {
   return undefined;
 }
 
-/** Mirrors passwordSchema in backend/api/dtos/auth.dto.ts. */
+/** Mirrors passwordSchema in backend/api/dtos/auth.dto.ts. `label` is shown in the checklist, `error` on submit. */
+export const PASSWORD_RULES = [
+  {label: 'At least 8 characters', error: 'Password must be at least 8 characters', test: (v: string) => v.length >= 8},
+  {label: 'One uppercase letter (A–Z)', error: 'Password must contain at least one uppercase letter', test: (v: string) => /[A-Z]/.test(v)},
+  {label: 'One lowercase letter (a–z)', error: 'Password must contain at least one lowercase letter', test: (v: string) => /[a-z]/.test(v)},
+  {label: 'One number (0–9)', error: 'Password must contain at least one digit', test: (v: string) => /[0-9]/.test(v)},
+  {label: 'One symbol, like ! @ # or $', error: 'Password must contain at least one special character', test: (v: string) => /[^A-Za-z0-9]/.test(v)}
+];
+
 export function passwordError(value: string) {
-  if (value.length < 8) return 'Password must be at least 8 characters';
-  if (!/[A-Z]/.test(value)) return 'Password must contain at least one uppercase letter';
-  if (!/[a-z]/.test(value)) return 'Password must contain at least one lowercase letter';
-  if (!/[0-9]/.test(value)) return 'Password must contain at least one digit';
-  if (!/[^A-Za-z0-9]/.test(value)) return 'Password must contain at least one special character';
-  return undefined;
+  return PASSWORD_RULES.find(rule => !rule.test(value))?.error;
 }
 
 export function codeError(value: string) {

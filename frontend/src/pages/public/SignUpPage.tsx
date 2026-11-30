@@ -3,6 +3,7 @@ import type {ChangeEvent, FormEvent} from 'react';
 import {Link, Navigate, useNavigate} from 'react-router-dom';
 import {Alert, FormField, buttonClass, cardClass, inputClass} from '../../components/FormField';
 import {PasswordInput} from '../../components/PasswordInput';
+import {PasswordRules} from '../../components/PasswordRules';
 import {registerStudent} from '../../api/authApi';
 import {getFriendlyErrorMessage} from '../../lib/errors';
 import {emailError, hasErrors, passwordError} from '../../lib/validation';
@@ -83,7 +84,7 @@ export default function SignUpPage() {
       value: form[name],
       onChange: update,
       'aria-invalid': !!errors[name],
-      'aria-describedby': `${name}-error`
+      'aria-describedby': name === 'password' ? 'password-error password-rules' : `${name}-error`
     };
     return (
       <FormField id={name} label={label} error={errors[name]} hint={hint}>
@@ -106,13 +107,8 @@ export default function SignUpPage() {
           </div>
           {field('username', 'Username', 'text', 'username')}
           {field('email', 'Email', 'email', 'email')}
-          {field(
-            'password',
-            'Password',
-            'password',
-            'new-password',
-            'At least 8 characters with uppercase, lowercase, a number and a symbol.'
-          )}
+          {field('password', 'Password', 'password', 'new-password')}
+          <PasswordRules id="password-rules" password={form.password} />
           {field('confirmPassword', 'Confirm password', 'password', 'new-password')}
           <button type="submit" className={`${buttonClass} w-full`} disabled={submitting}>
             {submitting ? 'Creating account…' : 'Create account'}
