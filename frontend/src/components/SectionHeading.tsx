@@ -3,7 +3,7 @@ import type {ReactNode} from 'react';
 /** Centered section title over a huge faded word (the page's signature device). */
 export function SectionHeading({watermark, title, children}: {watermark: string; title: string; children?: ReactNode}) {
   return (
-    <div className="relative mb-12 pt-10 text-center sm:pt-14">
+    <div className="relative mb-8 pt-10 text-center sm:mb-12 sm:pt-14">
       <span aria-hidden="true" className="watermark">
         {watermark}
       </span>

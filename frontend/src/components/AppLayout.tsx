@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {ReactNode} from 'react';
-import {Link, NavLink, Outlet, useNavigate} from 'react-router-dom';
+import {Link, NavLink, Outlet, useLocation, useNavigate} from 'react-router-dom';
 import {PROGRAMS} from '../lib/enrollment';
 import {useAuthStore} from '../stores/authStore';
 
@@ -29,6 +29,7 @@ export function Logo() {
 export function AppLayout() {
   const {user, signOut} = useAuthStore();
   const navigate = useNavigate();
+  const isHome = useLocation().pathname === '/';
   const [menuOpen, setMenuOpen] = useState(false);
   const links = LINKS[user?.type ?? 'guest'];
 
@@ -40,7 +41,7 @@ export function AppLayout() {
 
   // Active link: accent text plus a short bar underneath, like a tab.
   const linkClass = ({isActive}: {isActive: boolean}) =>
-    `relative block px-1 py-2 text-sm font-medium transition-colors md:py-5 ${
+    `relative block px-1 py-2 text-sm font-medium transition-colors md:flex md:h-16 md:items-center md:py-0 ${
       isActive
         ? 'text-brand-600 md:after:absolute md:after:inset-x-1 md:after:bottom-0 md:after:h-0.5 md:after:rounded-full md:after:bg-brand-600'
         : 'text-mist hover:text-white'
@@ -48,8 +49,8 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="relative z-20 border-b border-edge/60 bg-night/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:py-0">
+      <header className="sticky top-0 z-20 border-b border-edge/60 bg-night/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Logo />
 
           <button
@@ -98,11 +99,12 @@ export function AppLayout() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
+      {/* The home page sections size themselves to the screen, so it gets no extra padding. */}
+      <main className={`mx-auto w-full max-w-6xl flex-1 px-4 ${isHome ? "" : "py-10"}`}>
         <Outlet />
       </main>
 
-      <footer className="mt-16 bg-deep">
+      <footer className={`bg-deep ${isHome ? "" : "mt-16"}`}>
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Logo />
