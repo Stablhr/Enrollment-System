@@ -6,15 +6,19 @@ import samplePhoto from '../assets/sample-student.jpg';
 // Sample student shown on the card (fictional name and details).
 const SAMPLE = {
   firstName: 'Maria',
-  middleInitial: 'L.',
   lastName: 'Santos',
-  program: 'BS Information Technology',
-  yearLevel: '1st Year',
+  program: 'BSIT',
   idNumber: '2026-00142',
-  validUntil: 'May 2027',
+  schoolYear: '2026–2027',
+  birthDate: 'May 14, 2008',
+  bloodType: 'O+',
+  address: '123 Rizal Street, Brgy. San Isidro, Quezon City',
   emergencyName: 'Rosa Santos',
   emergencyPhone: '0917 555 0142'
 };
+
+const NAVY = '#0f2a4a';
+const CYAN = '#1ea7ff';
 
 // Pendulum tuning: stiffness pulls it back to center, damping makes a flick settle.
 const STIFFNESS = 18;
@@ -23,37 +27,6 @@ const IDLE_SWAY_DEG = 3.5;
 const MAX_DEG = 35;
 // A press that moves less than this is a tap (flip), not a drag (swing).
 const TAP_SLOP_PX = 6;
-
-/** Barcode stripes derived from the ID number so they look fixed, not random each render. */
-const BARS = SAMPLE.idNumber
-  .replace(/\D/g, '')
-  .split('')
-  .flatMap(d => [1 + (Number(d) % 3), 1 + ((Number(d) * 7) % 2)]);
-
-/**
- * QR-style code for the sample card: real finder squares and timing lines, filler modules seeded from the ID.
- * shortcut: decorative only, not a scannable QR code; use a QR library if it ever needs to scan.
- */
-const QR_PATH = (() => {
-  const n = 25;
-  let seed = Number(SAMPLE.idNumber.replace(/\D/g, ''));
-  const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-  const inFinder = (x: number, y: number) => (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8);
-  const finder = (x: number, y: number) => {
-    const fx = x >= n - 8 ? x - (n - 7) : x;
-    const fy = y >= n - 8 ? y - (n - 7) : y;
-    if (fx < 0 || fy < 0 || fx > 6 || fy > 6) return false;
-    return fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4);
-  };
-  let d = '';
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      const on = inFinder(x, y) ? finder(x, y) : x === 6 || y === 6 ? (x + y) % 2 === 0 : rand() > 0.52;
-      if (on) d += `M${x} ${y}h1v1h-1z`;
-    }
-  }
-  return d;
-})();
 
 function Straps() {
   // Each strap gets "CVUS" printed along it, like a branded school lanyard.
@@ -105,21 +78,6 @@ function Clip() {
   );
 }
 
-/** Wavy security print behind the card text, as on printed IDs. */
-function SecurityPattern() {
-  return (
-    <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-      <defs>
-        <pattern id="guilloche" width="40" height="9" patternUnits="userSpaceOnUse">
-          <path d="M0 4.5Q10 0 20 4.5T40 4.5" fill="none" stroke="#1ea7ff" strokeOpacity="0.16" strokeWidth="0.6" />
-          <path d="M0 6Q10 9 20 6T40 6" fill="none" stroke="#0a1620" strokeOpacity="0.05" strokeWidth="0.5" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#guilloche)" />
-    </svg>
-  );
-}
-
 /** Clear plastic holder around a card face, with the slot the clip goes through and a moving glare. */
 function Holder({children}: {children: ReactNode}) {
   return (
@@ -140,112 +98,142 @@ function Holder({children}: {children: ReactNode}) {
   );
 }
 
-function Field({label, value}: {label: string; value: string}) {
+/** "Label : value" rows with the colons lined up, as printed on school IDs. */
+function InfoRows({rows, className = ''}: {rows: [string, ReactNode][]; className?: string}) {
   return (
-    <div>
-      <dt className="text-[3.6cqw] uppercase tracking-wide text-[#7a828e]">{label}</dt>
-      <dd className="text-[4.6cqw] font-semibold leading-tight text-[#14161a]">{value}</dd>
-    </div>
+    <dl className={`grid grid-cols-[auto_auto_1fr] gap-x-[1.6cqw] gap-y-[1.2cqw] ${className}`}>
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt>{label}</dt>
+          <dd>:</dd>
+          <dd className="font-semibold">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Signature({className}: {className: string}) {
+  return (
+    <svg viewBox="0 0 72 22" className={className} aria-hidden="true">
+      <path
+        d="M3 17C5 8 7 3 9 9c1 4 2-3 4-5 1 6 2 12 4 8 2-4 4-2 5 1 1 3 3-4 5-4s1 5 3 5c3 0 4-8 7-6 2 2 0 7 3 6 3-1 4-5 7-4 2 1 1 5 4 4 4-1 7-4 10-3M15 20c14-3 32-3 54-6"
+        fill="none"
+        stroke={NAVY}
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 
 function CardFront() {
   return (
-    <div className="relative flex h-full flex-col text-[#14161a]">
-      <SecurityPattern />
-      <LogoMark className="pointer-events-none absolute -right-[12%] bottom-[8%] h-[70cqw] w-[70cqw] opacity-[0.05]" tile="transparent" ink="#0a1620" />
+    <div className="relative h-full bg-white text-[#14161a]">
+      {/* navy top with a curved edge, cyan swoosh under it, gray corner bottom-left */}
+      <svg viewBox="0 0 100 154" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
+        <path d="M0 0H100V30C78 27 60 40 36 49 22 54 10 53 0 49Z" fill={NAVY} />
+        <path d="M0 52C10 56 22 57 36 52 60 43 78 31 100 34V39C79 37 61 49 38 58 22 63 10 62 0 58Z" fill={CYAN} />
+        <path d="M100 30C96 29.6 92 29.8 88 30.6 92 32 96 33 100 34Z" fill={CYAN} opacity="0.5" />
+        <path d="M0 154V128L26 154Z" fill="#e9edf2" />
+      </svg>
 
-      <header className="relative flex items-center gap-[3cqw] bg-[#0a1620] px-[5cqw] py-[3.5cqw]">
-        <LogoMark className="h-[11cqw] w-[11cqw] shrink-0" />
+      <div className="absolute left-[6cqw] top-[6cqw] flex items-center gap-[3cqw]">
+        <LogoMark className="h-[13cqw] w-[13cqw] shrink-0" />
         <div className="leading-none">
-          <p className="text-[7cqw] font-extrabold tracking-tight text-white">CVUS</p>
-          <p className="mt-[1cqw] text-[3.6cqw] font-medium text-brand-600">Student Identification Card</p>
+          <p className="text-[9cqw] font-extrabold tracking-tight text-white">CVUS</p>
+          <p className="mt-[1.2cqw] text-[3.8cqw] font-medium text-white/80">Office of the Registrar</p>
         </div>
-      </header>
-      <div className="h-[1.6cqw] bg-brand-600" />
+      </div>
 
-      <div className="relative flex flex-1 flex-col px-[6cqw] pt-[5cqw]">
-        <div className="mx-auto h-[38cqw] w-[32cqw] overflow-hidden rounded-[1.5cqw] border-[0.8cqw] border-white shadow-[0_0_0_0.3cqw_#c9ced5]">
-          <img src={samplePhoto} alt="" draggable={false} className="h-full w-full object-cover" />
-        </div>
+      <div className="absolute left-1/2 top-[33cqw] h-[44cqw] w-[44cqw] -translate-x-1/2 rounded-full bg-white p-[1.8cqw] shadow-[0_0_0_0.8cqw_#1ea7ff]">
+        <img src={samplePhoto} alt="" draggable={false} className="h-full w-full rounded-full object-cover" />
+      </div>
 
-        <p className="mt-[4cqw] text-center text-[7.4cqw] font-extrabold uppercase leading-none tracking-tight">
-          {SAMPLE.lastName}
+      <div className="absolute inset-x-0 top-[82cqw] text-center">
+        <p className="text-[4.4cqw] text-[#6b7480]">Student ID Card</p>
+        <p className="mt-[1.5cqw] text-[8.6cqw] font-extrabold uppercase leading-none tracking-tight">
+          <span style={{color: NAVY}}>{SAMPLE.firstName}</span> <span style={{color: CYAN}}>{SAMPLE.lastName}</span>
         </p>
-        <p className="mt-[1cqw] text-center text-[4.8cqw] font-medium leading-none text-[#3a414b]">
-          {SAMPLE.firstName} {SAMPLE.middleInitial}
+      </div>
+
+      <InfoRows
+        className="absolute left-[12cqw] top-[104cqw] text-[4.8cqw] leading-tight"
+        rows={[
+          ['Program', SAMPLE.program],
+          ['ID no.', SAMPLE.idNumber],
+          ['S.Y.', SAMPLE.schoolYear]
+        ]}
+      />
+
+      <div className="absolute bottom-[5cqw] right-[7cqw] text-center">
+        <Signature className="mx-auto h-[8cqw] w-[28cqw]" />
+        <p className="text-[4.6cqw] font-bold" style={{color: CYAN}}>
+          Registrar
         </p>
-
-        <dl className="mt-[4cqw] grid grid-cols-2 gap-x-[3cqw] gap-y-[2.5cqw]">
-          <Field label="Student no." value={SAMPLE.idNumber} />
-          <Field label="Year level" value={SAMPLE.yearLevel} />
-          <div className="col-span-2">
-            <Field label="Program" value={SAMPLE.program} />
-          </div>
-        </dl>
-
-        <div className="mt-auto flex items-end justify-between gap-[3cqw] pb-[5cqw]">
-          <div className="flex-1">
-            <svg viewBox="0 0 72 22" className="h-[8cqw] w-[30cqw]" aria-hidden="true">
-              <path
-                d="M3 17C5 8 7 3 9 9c1 4 2-3 4-5 1 6 2 12 4 8 2-4 4-2 5 1 1 3 3-4 5-4s1 5 3 5c3 0 4-8 7-6 2 2 0 7 3 6 3-1 4-5 7-4 2 1 1 5 4 4 4-1 7-4 10-3M15 20c14-3 32-3 54-6"
-                fill="none"
-                stroke="#1b2a6b"
-                strokeWidth="1.3"
-                strokeLinecap="round"
-              />
-            </svg>
-            <div className="border-t-[0.3cqw] border-[#9aa3ae] pt-[0.8cqw] text-[3.2cqw] text-[#7a828e]">
-              Student’s signature
-            </div>
-          </div>
-          <div className="text-right">
-            <svg viewBox="0 0 25 25" className="ml-auto h-[17cqw] w-[17cqw]" shapeRendering="crispEdges" aria-hidden="true">
-              <rect width="25" height="25" fill="#fff" />
-              <path d={QR_PATH} fill="#14161a" />
-            </svg>
-            <p className="mt-[0.8cqw] text-[3.2cqw] text-[#7a828e]">Valid until {SAMPLE.validUntil}</p>
-          </div>
-        </div>
       </div>
     </div>
   );
 }
 
+/** Flat drawing of a school building for the back of the card. */
+function SchoolBuilding({className}: {className: string}) {
+  return (
+    <svg viewBox="0 0 140 62" className={className} aria-hidden="true">
+      <rect x="0" y="56" width="140" height="2" fill="#cfd6de" />
+      {/* wings */}
+      <rect x="14" y="27" width="32" height="29" fill="#e9edf2" stroke="#b7c0ca" strokeWidth="0.6" />
+      <rect x="94" y="27" width="32" height="29" fill="#e9edf2" stroke="#b7c0ca" strokeWidth="0.6" />
+      {[18, 26, 34].flatMap(x => [32, 42].map(y => <rect key={`l${x}${y}`} x={x} y={y} width="5" height="6" fill={CYAN} opacity="0.55" />))}
+      {[98, 106, 114].flatMap(x => [32, 42].map(y => <rect key={`r${x}${y}`} x={x} y={y} width="5" height="6" fill={CYAN} opacity="0.55" />))}
+      {/* main hall with columns and pediment */}
+      <rect x="46" y="20" width="48" height="36" fill="#f4f6f9" stroke="#b7c0ca" strokeWidth="0.6" />
+      <polygon points="43,20 70,7 97,20" fill={NAVY} />
+      <rect x="44" y="19" width="52" height="2.5" fill="#cfd6de" />
+      {[50, 58, 78, 86].map(x => (
+        <rect key={x} x={x} y="24" width="3" height="28" fill="#dfe4ea" />
+      ))}
+      <rect x="64" y="38" width="12" height="18" rx="6" fill={NAVY} />
+      <rect x="44" y="52" width="52" height="4" fill="#cfd6de" />
+      {/* flag */}
+      <line x1="70" y1="7" x2="70" y2="0" stroke="#8d949c" strokeWidth="0.6" />
+      <rect x="70" y="0" width="6" height="3.5" fill={CYAN} />
+      {/* trees */}
+      <circle cx="8" cy="49" r="6" fill="#4fae9c" />
+      <rect x="7.4" y="53" width="1.2" height="4" fill="#6b5a45" />
+      <circle cx="132" cy="49" r="6" fill="#4fae9c" />
+      <rect x="131.4" y="53" width="1.2" height="4" fill="#6b5a45" />
+    </svg>
+  );
+}
+
 function CardBack() {
   return (
-    <div className="relative flex h-full flex-col text-[#14161a]">
-      <SecurityPattern />
-      <div className="relative bg-[#0a1620] px-[5cqw] py-[3.5cqw] text-center text-[4cqw] font-semibold text-white">
-        If found, please return to the CVUS Registrar’s Office.
-      </div>
-      <div className="h-[1.6cqw] bg-brand-600" />
+    <div className="relative h-full bg-white text-[#14161a]">
+      <InfoRows
+        className="px-[7cqw] pt-[8cqw] text-[4.4cqw] leading-snug"
+        rows={[
+          ['Date of birth', SAMPLE.birthDate],
+          ['Blood type', SAMPLE.bloodType],
+          ['Address', SAMPLE.address],
+          ['Emergency', SAMPLE.emergencyName]
+        ]}
+      />
+      <p className="mt-[3cqw] px-[7cqw] text-[4.4cqw]">
+        Contact no. : <span className="text-[6.2cqw] font-extrabold tracking-tight">{SAMPLE.emergencyPhone}</span>
+      </p>
 
-      <div className="relative flex flex-1 flex-col px-[6cqw] pt-[6cqw] text-[4cqw] leading-snug">
-        <p className="text-[3.6cqw] uppercase tracking-wide text-[#7a828e]">In case of emergency, contact</p>
-        <p className="mt-[1cqw] text-[5cqw] font-semibold">{SAMPLE.emergencyName}</p>
-        <p className="text-[4.4cqw] text-[#3a414b]">{SAMPLE.emergencyPhone}</p>
+      <SchoolBuilding className="absolute left-1/2 top-[78cqw] w-[80cqw] -translate-x-1/2" />
 
-        <ul className="mt-[5cqw] list-disc space-y-[1.5cqw] pl-[4cqw] text-[3.6cqw] text-[#3a414b]">
-          <li>This card is the property of CVUS and is not transferable.</li>
-          <li>Wear it visibly while inside the campus.</li>
-          <li>Report a lost card to the Registrar’s Office right away.</li>
-        </ul>
-
-        <div className="mt-[6cqw] w-[55%]">
-          <svg viewBox="0 0 72 22" className="h-[7cqw] w-full" aria-hidden="true">
-            <path d="M3 15c5-9 9-11 12-3s6 5 9-2 6-2 7 4 5 1 8-4 4 6 9 3 8-5 18-2" fill="none" stroke="#14161a" strokeWidth="1.2" strokeLinecap="round" />
-          </svg>
-          <div className="border-t-[0.3cqw] border-[#9aa3ae] pt-[0.8cqw] text-[3.2cqw] text-[#7a828e]">Registrar</div>
-        </div>
-
-        <div className="mt-auto pb-[5cqw] text-center">
-          <div className="flex h-[11cqw] items-stretch justify-center gap-[0.6cqw]" aria-hidden="true">
-            {BARS.map((w, i) => (
-              <span key={i} className="bg-[#14161a]" style={{width: `${w * 0.7}cqw`, opacity: i % 3 === 2 ? 0 : 1}} />
-            ))}
-          </div>
-          <p className="mt-[1cqw] font-mono text-[3.6cqw] tracking-[0.3em]">{SAMPLE.idNumber}</p>
+      {/* navy and cyan wave along the bottom */}
+      <div className="absolute inset-x-0 bottom-0 h-[44cqw]">
+        <svg viewBox="0 0 100 44" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
+          <path d="M0 10C30 2 60 14 100 4V44H0Z" fill={CYAN} />
+          <path d="M0 16C32 8 62 20 100 10V44H0Z" fill={NAVY} />
+        </svg>
+        <div className="relative px-[7cqw] pt-[15cqw] text-[3.8cqw] leading-relaxed text-white">
+          <p className="font-semibold">If found, please return to the CVUS Registrar’s Office.</p>
+          <p className="text-white/75">This card is not transferable. Wear it visibly inside the campus.</p>
         </div>
       </div>
     </div>
