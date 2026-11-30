@@ -42,10 +42,6 @@ body {
   font-size: clamp(3.5rem, 11vw, 7.5rem);
 }
 
-.vertical-word {
-  writing-mode: vertical-rl;
-}
-
 /* Lets full-width section backgrounds use 100vw without causing sideways scrolling. */
 html,
 body {

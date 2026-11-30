@@ -63,7 +63,7 @@ export default function HomePage() {
         {/* Full-width background: escapes the centered content column to reach both screen edges. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 bg-[url(/backgrounds/cvus-background.svg)] bg-[length:auto_130%] bg-[position:83%_0%] md:bg-cover md:bg-[position:70%_center]"
+          className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 bg-[url(/backgrounds/cvus-background.svg)] bg-[length:auto_130%] bg-[position:80%_0%] md:bg-cover md:bg-[position:70%_center]"
         />
         <div className="relative z-10">
           <h1 className="text-[2.5rem] font-bold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
@@ -86,16 +86,8 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="relative flex min-h-[15rem] items-center justify-center sm:min-h-[22rem] md:justify-end">
-          <span
-            aria-hidden="true"
-            className="vertical-word absolute right-0 top-1/2 -translate-y-1/2 select-none text-[4.25rem] font-extrabold leading-none tracking-tighter text-brand-600 sm:text-[7rem] lg:text-[8.5rem]"
-          >
-            ENROLL
-          </span>
-          <div className="relative mr-16 sm:mr-0 md:mr-24 lg:mr-36">
-            <IdLanyard />
-          </div>
+        <div className="relative flex min-h-[15rem] items-center justify-center sm:min-h-[22rem]">
+          <IdLanyard />
         </div>
       </section>
 
