@@ -101,8 +101,8 @@ Backend `.env` `CORS_ORIGINS` must include the Vite dev origin `http://localhost
 ## Deployment (Vercel)
 
 - Backend: existing `backend/vercel.json` serverless setup. Decision email is sent inside the request (awaited), so it finishes before the function ends.
-- Frontend: separate Vercel project; `vercel.json` rewrite of all paths to `index.html` so React Router deep links work; `VITE_API_URL` set to the backend URL.
-- Frontend and backend are on different domains, so production needs `COOKIE_SECURE=true`, `COOKIE_SAMESITE=none`, and `CORS_ORIGINS` set to the frontend URL.
+- Frontend: separate Vercel project; `vercel.json` rewrites `/api/*` to the backend (same-site cookies, works on Safari) and all other paths to `index.html` so React Router deep links work; `VITE_API_URL=/api`.
+- Production backend env: `COOKIE_SECURE=true`, `COOKIE_SAMESITE=lax`, `CORS_ORIGINS` set to the frontend URL.
 
 ## Left to the builder
 

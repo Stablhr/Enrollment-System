@@ -48,8 +48,12 @@ npm test
 
 Deploy `backend/` and `frontend/` as two Vercel projects.
 
-- **Backend env:** `MONGO_URI`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `SMTP_*`, `NODE_ENV=production`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=none`, `CORS_ORIGINS=https://<your-frontend>.vercel.app`
-- **Frontend env:** `VITE_API_URL=https://<your-backend>.vercel.app/api`
+1. Deploy the backend first and note its URL.
+2. In `frontend/vercel.json`, replace `https://YOUR-BACKEND.vercel.app` with that URL. The frontend then forwards `/api/*` to the backend, so the browser sees one site and the login cookies work on every browser, including Safari and iPhones (which block cookies from a different `*.vercel.app` site).
+3. Deploy the frontend.
+
+- **Backend env:** `MONGO_URI`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `SMTP_*`, `NODE_ENV=production`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=lax`, `CORS_ORIGINS=https://<your-frontend>.vercel.app`
+- **Frontend env:** `VITE_API_URL=/api`
 
 Uploaded documents are limited to 1 MB each (JPG, PNG or PDF) so a full application stays under Vercel's request size limit.
 
