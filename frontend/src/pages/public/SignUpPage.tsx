@@ -92,8 +92,8 @@ export default function SignUpPage() {
   return (
     <div className="mx-auto max-w-lg">
       <div className={cardClass}>
-        <h1 className="text-2xl font-bold text-slate-900">Create your student account</h1>
-        <p className="mt-1 text-sm text-slate-500">You will use this account to apply and check your result.</p>
+        <h1 className="text-2xl font-bold text-white">Create your student account</h1>
+        <p className="mt-1 text-sm text-mist">You will use this account to apply and check your result.</p>
 
         <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
           {serverError && <Alert>{serverError}</Alert>}
@@ -116,7 +116,7 @@ export default function SignUpPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
+        <p className="mt-6 text-center text-sm text-mist">
           Already have an account?{' '}
           <Link to="/sign-in" className="font-medium text-brand-600 hover:underline">
             Sign in

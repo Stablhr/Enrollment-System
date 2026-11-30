@@ -11,7 +11,7 @@ import {useAuthStore} from '../../stores/authStore';
 
 function Letter({application}: {application: Application}) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm leading-relaxed text-slate-700">
+    <div className="rounded-xl border border-edge bg-raised p-5 text-sm leading-relaxed text-fog">
       <p>
         Dear {application.firstName} {application.lastName},
       </p>
@@ -41,8 +41,8 @@ function Summary({application}: {application: Application}) {
     <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
       {rows.map(([label, value]) => (
         <div key={label}>
-          <dt className="text-slate-500">{label}</dt>
-          <dd className="font-medium text-slate-900">{value}</dd>
+          <dt className="text-mist">{label}</dt>
+          <dd className="font-medium text-white">{value}</dd>
         </div>
       ))}
     </dl>
@@ -93,8 +93,8 @@ export default function StudentHomePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Hi, {user?.firstName}!</h1>
-        <p className="text-sm text-slate-500">Track your enrollment application here.</p>
+        <h1 className="text-2xl font-bold text-white">Hi, {user?.firstName}!</h1>
+        <p className="text-sm text-mist">Track your enrollment application here.</p>
       </div>
 
       {error && <Alert>{error}</Alert>}
@@ -104,8 +104,8 @@ export default function StudentHomePage() {
 
       {applications && !latest && (
         <section className={`${cardClass} text-center`}>
-          <h2 className="text-lg font-semibold text-slate-900">You have not applied yet</h2>
-          <p className="mt-1 text-sm text-slate-500">Fill in the enrollment form and upload your requirements.</p>
+          <h2 className="text-lg font-semibold text-white">You have not applied yet</h2>
+          <p className="mt-1 text-sm text-mist">Fill in the enrollment form and upload your requirements.</p>
           <Link to="/student/apply" className={`${buttonClass} mt-5`}>
             Start your application
           </Link>
@@ -115,7 +115,7 @@ export default function StudentHomePage() {
       {latest && (
         <section className={`${cardClass} space-y-5`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold text-slate-900">Your application</h2>
+            <h2 className="text-lg font-semibold text-white">Your application</h2>
             <StatusBadge status={latest.status} />
           </div>
 
@@ -152,13 +152,13 @@ export default function StudentHomePage() {
 
       {history.length > 0 && (
         <section className={cardClass}>
-          <h2 className="text-lg font-semibold text-slate-900">Previous applications</h2>
-          <ul className="mt-4 divide-y divide-slate-100">
+          <h2 className="text-lg font-semibold text-white">Previous applications</h2>
+          <ul className="mt-4 divide-y divide-edge">
             {history.map(app => (
               <li key={app._id} className="flex items-center justify-between py-3 text-sm">
                 <span>
-                  <span className="font-medium text-slate-900">{app.program}</span>
-                  <span className="text-slate-500"> · {formatDate(app.createdAt)}</span>
+                  <span className="font-medium text-white">{app.program}</span>
+                  <span className="text-mist"> · {formatDate(app.createdAt)}</span>
                 </span>
                 <StatusBadge status={app.status} />
               </li>

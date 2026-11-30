@@ -71,8 +71,8 @@ export default function ResetPasswordPage() {
   return (
     <div className="mx-auto max-w-md">
       <div className={cardClass}>
-        <h1 className="text-2xl font-bold text-slate-900">Reset password</h1>
-        <p className="mt-1 text-sm text-slate-500">Enter the code from your email and choose a new password.</p>
+        <h1 className="text-2xl font-bold text-white">Reset password</h1>
+        <p className="mt-1 text-sm text-mist">Enter the code from your email and choose a new password.</p>
         <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
           {serverError && <Alert>{serverError}</Alert>}
           {notice && <Alert kind="success">{notice}</Alert>}
@@ -88,7 +88,7 @@ export default function ResetPasswordPage() {
           <button type="button" onClick={handleResend} className="font-medium text-brand-600 hover:underline">
             Resend code
           </button>
-          <Link to="/sign-in" className="text-slate-500 hover:underline">
+          <Link to="/sign-in" className="text-mist hover:underline">
             Back to sign in
           </Link>
         </div>

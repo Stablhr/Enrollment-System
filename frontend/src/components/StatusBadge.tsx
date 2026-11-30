@@ -2,9 +2,9 @@ import {STATUS_LABELS} from '../lib/enrollment';
 import type {ApplicationStatus} from '../lib/enrollment';
 
 const STYLES: Record<ApplicationStatus, string> = {
-  pending: 'bg-amber-50 text-amber-700 ring-amber-200',
-  qualified: 'bg-green-50 text-green-700 ring-green-200',
-  not_qualified: 'bg-red-50 text-red-700 ring-red-200'
+  pending: 'bg-amber-500/10 text-amber-300 ring-amber-500/30',
+  qualified: 'bg-green-500/10 text-green-300 ring-green-500/30',
+  not_qualified: 'bg-red-500/10 text-red-300 ring-red-500/30'
 };
 
 export function StatusBadge({status}: {status: ApplicationStatus}) {

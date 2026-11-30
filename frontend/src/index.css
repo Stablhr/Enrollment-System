@@ -1,13 +1,47 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #dbe6fe;
-  --color-brand-600: #1d4ed8;
-  --color-brand-700: #1e40af;
-  --color-brand-900: #172554;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+  /* Surfaces, darkest to lightest */
+  --color-night: #1b1c1f;
+  --color-deep: #151619;
+  --color-card: #25262a;
+  --color-raised: #2e3035;
+  --color-edge: #34363c;
+
+  /* Text */
+  --color-fog: #e6e7ea;
+  --color-mist: #9b9ea6;
+  --color-dim: #6c6f77;
+
+  /* Signal cyan accent */
+  --color-brand-50: #12293a;
+  --color-brand-100: #17405c;
+  --color-brand-600: #1ea7ff;
+  --color-brand-700: #5cc2ff;
+  --color-brand-900: #0a1620;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
-  @apply bg-slate-50 text-slate-800 antialiased;
+  @apply bg-night font-sans text-fog antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+/* Section titles sit on top of a huge faded word, e.g. "Programs" behind "Find your program". */
+.watermark {
+  @apply pointer-events-none absolute inset-x-0 -top-6 select-none text-center font-bold leading-none tracking-tight text-brand-600/10 sm:-top-10;
+  font-size: clamp(3.5rem, 11vw, 7.5rem);
+}
+
+.vertical-word {
+  writing-mode: vertical-rl;
 }

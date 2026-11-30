@@ -41,15 +41,15 @@ function DecisionPanel({application, onDecided}: {application: Application; onDe
 
   return (
     <form onSubmit={handleSubmit} className={`${cardClass} space-y-4`} noValidate>
-      <h2 className="text-lg font-semibold text-slate-900">Decision</h2>
+      <h2 className="text-lg font-semibold text-white">Decision</h2>
       {error && <Alert>{error}</Alert>}
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-slate-700">Is this student qualified?</legend>
+        <legend className="mb-2 text-sm font-medium text-fog">Is this student qualified?</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {(
             [
-              ['qualified', 'Qualified', 'peer-checked:border-green-600 peer-checked:bg-green-50'],
-              ['not_qualified', 'Not qualified', 'peer-checked:border-red-600 peer-checked:bg-red-50']
+              ['qualified', 'Qualified', 'peer-checked:border-green-500 peer-checked:bg-green-500/10'],
+              ['not_qualified', 'Not qualified', 'peer-checked:border-red-500 peer-checked:bg-red-500/10']
             ] as const
           ).map(([value, label, checked]) => (
             <label key={value} className="cursor-pointer">
@@ -61,7 +61,7 @@ function DecisionPanel({application, onDecided}: {application: Application; onDe
                 checked={decision === value}
                 onChange={() => setDecision(value)}
               />
-              <span className={`block rounded-lg border border-slate-300 px-4 py-3 text-center text-sm font-semibold ${checked}`}>
+              <span className={`block rounded-lg border border-edge px-4 py-3 text-center text-sm font-semibold ${checked}`}>
                 {label}
               </span>
             </label>
@@ -159,7 +159,7 @@ export default function ApplicantDetailPage() {
       </Link>
 
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold text-slate-900">{fullName(application)}</h1>
+        <h1 className="text-2xl font-bold text-white">{fullName(application)}</h1>
         <StatusBadge status={application.status} />
       </div>
 
@@ -169,25 +169,25 @@ export default function ApplicantDetailPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
           <section className={cardClass}>
-            <h2 className="text-lg font-semibold text-slate-900">Application details</h2>
+            <h2 className="text-lg font-semibold text-white">Application details</h2>
             <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               {details.map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-slate-500">{label}</dt>
-                  <dd className="font-medium break-words text-slate-900">{value}</dd>
+                  <dt className="text-mist">{label}</dt>
+                  <dd className="font-medium break-words text-white">{value}</dd>
                 </div>
               ))}
             </dl>
           </section>
 
           <section className={cardClass}>
-            <h2 className="text-lg font-semibold text-slate-900">Requirements</h2>
-            <ul className="mt-4 divide-y divide-slate-100">
+            <h2 className="text-lg font-semibold text-white">Requirements</h2>
+            <ul className="mt-4 divide-y divide-edge">
               {application.documents.map(doc => (
                 <li key={doc.kind} className="flex items-center justify-between gap-3 py-3 text-sm">
                   <span>
-                    <span className="font-medium text-slate-900">{DOCUMENT_LABELS[doc.kind]}</span>
-                    <span className="block text-xs text-slate-500">
+                    <span className="font-medium text-white">{DOCUMENT_LABELS[doc.kind]}</span>
+                    <span className="block text-xs text-mist">
                       {doc.originalName} · {Math.ceil(doc.size / 1024)} KB
                     </span>
                   </span>
@@ -211,18 +211,18 @@ export default function ApplicantDetailPage() {
             />
           ) : (
             <section className={`${cardClass} space-y-3 text-sm`}>
-              <h2 className="text-lg font-semibold text-slate-900">Decision</h2>
+              <h2 className="text-lg font-semibold text-white">Decision</h2>
               <p>
                 Marked <StatusBadge status={application.status} />
                 {application.reviewedAt && <> on {formatDate(application.reviewedAt)}</>}.
               </p>
               {application.remarks && (
                 <p>
-                  <span className="text-slate-500">Remarks:</span> {application.remarks}
+                  <span className="text-mist">Remarks:</span> {application.remarks}
                 </p>
               )}
               {application.letterSent ? (
-                <p className="text-green-700">Confirmation letter sent.</p>
+                <p className="text-green-300">Confirmation letter sent.</p>
               ) : (
                 <div className="space-y-2">
                   <Alert>Letter not sent.</Alert>

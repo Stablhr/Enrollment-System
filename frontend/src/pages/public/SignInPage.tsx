@@ -53,8 +53,8 @@ export default function SignInPage() {
   return (
     <div className="mx-auto max-w-md">
       <div className={cardClass}>
-        <h1 className="text-2xl font-bold text-slate-900">Sign in</h1>
-        <p className="mt-1 text-sm text-slate-500">Students and faculty sign in here.</p>
+        <h1 className="text-2xl font-bold text-white">Sign in</h1>
+        <p className="mt-1 text-sm text-mist">Students and faculty sign in here.</p>
 
         <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
           {serverError && <Alert>{serverError}</Alert>}
@@ -92,7 +92,7 @@ export default function SignInPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
+        <p className="mt-6 text-center text-sm text-mist">
           New student?{' '}
           <Link to="/sign-up" className="font-medium text-brand-600 hover:underline">
             Create an account

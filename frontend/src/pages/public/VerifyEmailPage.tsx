@@ -55,8 +55,8 @@ export default function VerifyEmailPage() {
   return (
     <div className="mx-auto max-w-md">
       <div className={cardClass}>
-        <h1 className="text-2xl font-bold text-slate-900">Verify your email</h1>
-        <p className="mt-1 text-sm text-slate-500">We sent a 6-digit code to your email address.</p>
+        <h1 className="text-2xl font-bold text-white">Verify your email</h1>
+        <p className="mt-1 text-sm text-mist">We sent a 6-digit code to your email address.</p>
 
         <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
           {error && <Alert>{error}</Alert>}
@@ -84,7 +84,7 @@ export default function VerifyEmailPage() {
           <button type="button" onClick={handleResend} disabled={resending} className="font-medium text-brand-600 hover:underline disabled:opacity-60">
             {resending ? 'Sending…' : 'Resend code'}
           </button>
-          <Link to="/sign-in" className="text-slate-500 hover:underline">
+          <Link to="/sign-in" className="text-mist hover:underline">
             Back to sign in
           </Link>
         </div>

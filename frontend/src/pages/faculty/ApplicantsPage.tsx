@@ -50,8 +50,8 @@ export default function ApplicantsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Applicants</h1>
-        <p className="text-sm text-slate-500">Review applications and decide who qualifies.</p>
+        <h1 className="text-2xl font-bold text-white">Applicants</h1>
+        <p className="text-sm text-mist">Review applications and decide who qualifies.</p>
       </div>
 
       <div role="tablist" aria-label="Filter by status" className="flex flex-wrap gap-2">
@@ -63,7 +63,7 @@ export default function ApplicantsPage() {
             aria-selected={status === tab}
             onClick={() => setStatus(tab)}
             className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-              status === tab ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
+              status === tab ? 'bg-brand-600 text-brand-900' : 'bg-card text-mist ring-1 ring-edge hover:bg-raised'
             }`}
           >
             {tab === 'all' ? 'All' : STATUS_LABELS[tab]}
@@ -105,13 +105,13 @@ export default function ApplicantsPage() {
       {!data && !error && <Spinner label="Loading applicants…" />}
 
       {data && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-edge bg-card shadow-sm">
           {data.items.length === 0 ? (
-            <p className="p-8 text-center text-sm text-slate-500">No applicants match these filters.</p>
+            <p className="p-8 text-center text-sm text-mist">No applicants match these filters.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-sm">
-                <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <table className="min-w-full divide-y divide-edge text-sm">
+                <thead className="bg-raised text-left text-xs font-semibold uppercase tracking-wide text-mist">
                   <tr>
                     <th className="px-4 py-3">Name</th>
                     <th className="px-4 py-3">Program</th>
@@ -120,21 +120,21 @@ export default function ApplicantsPage() {
                     <th className="hidden px-4 py-3 md:table-cell">Submitted</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-edge">
                   {data.items.map(app => (
-                    <tr key={app._id} className="hover:bg-slate-50">
+                    <tr key={app._id} className="hover:bg-raised">
                       <td className="px-4 py-3">
                         <Link to={`/faculty/applicants/${app._id}`} className="font-medium text-brand-700 hover:underline">
                           {fullName(app)}
                         </Link>
-                        <p className="text-xs text-slate-500">{app.email}</p>
+                        <p className="text-xs text-mist">{app.email}</p>
                       </td>
                       <td className="px-4 py-3">{app.program}</td>
                       <td className="hidden px-4 py-3 sm:table-cell">{app.generalAverage}</td>
                       <td className="px-4 py-3">
                         <StatusBadge status={app.status} />
                       </td>
-                      <td className="hidden px-4 py-3 text-slate-500 md:table-cell">{formatDate(app.createdAt)}</td>
+                      <td className="hidden px-4 py-3 text-mist md:table-cell">{formatDate(app.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -142,9 +142,9 @@ export default function ApplicantsPage() {
             </div>
           )}
 
-          <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-500">
+          <div className="flex items-center justify-between border-t border-edge px-4 py-3 text-sm text-mist">
             <span>
-              {data.total} applicant{data.total === 1 ? '' : 's'} · page {page} of {totalPages}
+              {data.total} applicant{data.total === 1 ? '' : 's'}, page {page} of {totalPages}
             </span>
             <div className="flex gap-2">
               <button type="button" className={secondaryButtonClass} disabled={page <= 1} onClick={() => setPage(page - 1)}>

@@ -32,8 +32,8 @@ export default function ForgotPasswordPage() {
   return (
     <div className="mx-auto max-w-md">
       <div className={cardClass}>
-        <h1 className="text-2xl font-bold text-slate-900">Forgot password</h1>
-        <p className="mt-1 text-sm text-slate-500">Enter your email and we will send you a reset code.</p>
+        <h1 className="text-2xl font-bold text-white">Forgot password</h1>
+        <p className="mt-1 text-sm text-mist">Enter your email and we will send you a reset code.</p>
         <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
           {error && <Alert>{error}</Alert>}
           <FormField id="email" label="Email">
@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
           </button>
         </form>
         <p className="mt-6 text-center text-sm">
-          <Link to="/sign-in" className="text-slate-500 hover:underline">
+          <Link to="/sign-in" className="text-mist hover:underline">
             Back to sign in
           </Link>
         </p>

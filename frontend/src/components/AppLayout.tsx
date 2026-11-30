@@ -1,5 +1,7 @@
 import {useState} from 'react';
+import type {ReactNode} from 'react';
 import {Link, NavLink, Outlet, useNavigate} from 'react-router-dom';
+import {PROGRAMS} from '../lib/enrollment';
 import {useAuthStore} from '../stores/authStore';
 
 const YEAR = new Date().getFullYear();
@@ -7,8 +9,7 @@ const YEAR = new Date().getFullYear();
 const LINKS = {
   guest: [
     {to: '/', label: 'Home'},
-    {to: '/sign-in', label: 'Sign in'},
-    {to: '/sign-up', label: 'Apply now'}
+    {to: '/sign-up', label: 'Apply'}
   ],
   user: [{to: '/student', label: 'My application'}],
   admin: [
@@ -17,6 +18,14 @@ const LINKS = {
   ]
 };
 
+export function Logo() {
+  return (
+    <Link to="/" className="text-xl font-bold tracking-tight text-white">
+      enroll<span className="text-brand-600">.</span>
+    </Link>
+  );
+}
+
 export function AppLayout() {
   const {user, signOut} = useAuthStore();
   const navigate = useNavigate();
@@ -24,67 +33,123 @@ export function AppLayout() {
   const links = LINKS[user?.type ?? 'guest'];
 
   async function handleSignOut() {
+    setMenuOpen(false);
     await signOut();
     navigate('/sign-in');
   }
 
+  // Active link: accent text plus a short bar underneath, like a tab.
   const linkClass = ({isActive}: {isActive: boolean}) =>
-    `block rounded-md px-3 py-2 text-sm font-medium ${
-      isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100'
+    `relative block px-1 py-2 text-sm font-medium transition-colors md:py-5 ${
+      isActive
+        ? 'text-brand-600 md:after:absolute md:after:inset-x-1 md:after:bottom-0 md:after:h-0.5 md:after:rounded-full md:after:bg-brand-600'
+        : 'text-mist hover:text-white'
     }`;
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link to="/" className="flex items-center gap-2 font-semibold text-brand-900">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-white">E</span>
-            <span>Enrollment System</span>
-          </Link>
+      <header className="relative z-20 border-b border-edge/60 bg-night/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:py-0">
+          <Logo />
 
           <button
             type="button"
-            className="rounded-md p-2 text-slate-600 hover:bg-slate-100 md:hidden"
+            className="rounded-md p-2 text-mist hover:bg-raised md:hidden"
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(open => !open)}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
 
-          <nav className={`${menuOpen ? 'flex' : 'hidden'} absolute left-0 right-0 top-14 z-10 flex-col gap-1 border-b border-slate-200 bg-white p-3 md:static md:flex md:flex-row md:items-center md:border-0 md:p-0`}>
+          <nav
+            className={`${menuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-1 border-b border-edge bg-night p-4 md:static md:flex md:flex-row md:items-center md:gap-8 md:border-0 md:bg-transparent md:p-0`}
+          >
             {links.map(link => (
               <NavLink key={link.to} to={link.to} end className={linkClass} onClick={() => setMenuOpen(false)}>
                 {link.label}
               </NavLink>
             ))}
-            {user && (
-              <div className="flex items-center gap-3 border-t border-slate-100 pt-2 md:ml-4 md:border-0 md:pt-0">
-                <span className="text-sm text-slate-500">
-                  {user.firstName} · {user.type === 'admin' ? 'Faculty' : 'Student'}
+            {user ? (
+              <div className="mt-2 flex items-center gap-4 border-t border-edge pt-3 md:mt-0 md:border-0 md:pt-0">
+                <span className="text-sm text-mist">
+                  {user.firstName} <span className="text-dim">({user.type === 'admin' ? 'Faculty' : 'Student'})</span>
                 </span>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+                  className="rounded-md border border-fog/40 px-4 py-1.5 text-sm font-medium text-fog hover:border-brand-600 hover:text-brand-600"
                 >
                   Sign out
                 </button>
               </div>
+            ) : (
+              <Link
+                to="/sign-in"
+                onClick={() => setMenuOpen(false)}
+                className="mt-2 rounded-md border border-fog/40 px-4 py-1.5 text-center text-sm font-medium text-fog hover:border-brand-600 hover:text-brand-600 md:mt-0"
+              >
+                Sign in
+              </Link>
             )}
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-200 py-4 text-center text-xs text-slate-400">
-        © {YEAR} Enrollment System
+      <footer className="mt-16 bg-deep">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <Logo />
+            <p className="mt-3 max-w-xs text-sm text-mist">
+              Online admissions for incoming college freshmen. Apply, upload your requirements, and get your result by
+              email.
+            </p>
+          </div>
+          <FooterColumn title="Programs">
+            {PROGRAMS.slice(0, 5).map(p => (
+              <li key={p}>{p}</li>
+            ))}
+          </FooterColumn>
+          <FooterColumn title="More programs">
+            {PROGRAMS.slice(5).map(p => (
+              <li key={p}>{p}</li>
+            ))}
+          </FooterColumn>
+          <FooterColumn title="Help">
+            <li>
+              <Link to="/sign-up" className="hover:text-white">
+                Create an account
+              </Link>
+            </li>
+            <li>
+              <Link to="/sign-in" className="hover:text-white">
+                Check my application
+              </Link>
+            </li>
+            <li>
+              <Link to="/forgot-password" className="hover:text-white">
+                Reset my password
+              </Link>
+            </li>
+          </FooterColumn>
+        </div>
+        <p className="border-t border-edge/60 py-5 text-center text-xs text-dim">© {YEAR} Enrollment System</p>
       </footer>
+    </div>
+  );
+}
+
+function FooterColumn({title, children}: {title: string; children: ReactNode}) {
+  return (
+    <div>
+      <h2 className="text-sm font-semibold text-white">{title}</h2>
+      <ul className="mt-3 space-y-2 text-sm text-mist">{children}</ul>
     </div>
   );
 }

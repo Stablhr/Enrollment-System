@@ -86,7 +86,7 @@ function Section({title, children}: {title: string; children: ReactNode}) {
   return (
     <fieldset className={cardClass}>
       <legend className="sr-only">{title}</legend>
-      <h2 className="mb-4 text-lg font-semibold text-slate-900">{title}</h2>
+      <h2 className="mb-4 text-lg font-semibold text-white">{title}</h2>
       <div className="grid gap-4 sm:grid-cols-2">{children}</div>
     </fieldset>
   );
@@ -180,8 +180,8 @@ export default function ApplyPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-2xl font-bold text-slate-900">Enrollment application</h1>
-      <p className="mt-1 text-sm text-slate-500">All fields are required unless marked optional.</p>
+      <h1 className="text-2xl font-bold text-white">Enrollment application</h1>
+      <p className="mt-1 text-sm text-mist">All fields are required unless marked optional.</p>
 
       <form className="mt-6 space-y-6" onSubmit={handleSubmit} noValidate>
         {serverError && <Alert>{serverError}</Alert>}
@@ -238,7 +238,7 @@ export default function ApplyPage() {
         </Section>
 
         <Section title="Requirements">
-          <p className="text-sm text-slate-500 sm:col-span-2">Upload a clear scan or photo of each document. JPG, PNG or PDF, 1 MB or smaller each.</p>
+          <p className="text-sm text-mist sm:col-span-2">Upload a clear scan or photo of each document. JPG, PNG or PDF, 1 MB or smaller each.</p>
           {DOCUMENT_KINDS.map(kind => (
             <FormField key={kind} id={kind} label={DOCUMENT_LABELS[kind]} error={errors[kind]}>
               <input
@@ -249,7 +249,7 @@ export default function ApplyPage() {
                 onChange={pickFile}
                 aria-invalid={!!errors[kind]}
                 aria-describedby={`${kind}-error`}
-                className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
+                className="block w-full text-sm text-mist file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
               />
             </FormField>
           ))}
