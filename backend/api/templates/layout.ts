@@ -1,7 +1,9 @@
 /**
  * Shared CVUS email layout. Table-based with inline styles because email clients (Gmail, Outlook)
- * ignore most CSS; the logo is HTML, not SVG, because Gmail doesn't display SVG images.
+ * ignore most CSS. The logo is a PNG attached inline (see logo.ts), because Gmail doesn't display SVG.
  */
+import {LOGO_CID} from './logo';
+
 export const APP_NAME = 'CVUS';
 
 const COLORS = {
@@ -91,8 +93,10 @@ export function emailLayout({title, preheader, body}: {title: string; preheader:
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
         <tr><td style="background:${COLORS.header};border-radius:16px 16px 0 0;padding:20px 28px;">
           <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-            <td style="width:32px;height:32px;background:${COLORS.accent};border-radius:9px;text-align:center;vertical-align:middle;font-size:18px;font-weight:800;color:${COLORS.accentInk};">C</td>
-            <td style="padding-left:10px;font-size:20px;font-weight:800;letter-spacing:-0.3px;color:#ffffff;">${APP_NAME}</td>
+            <td style="width:40px;vertical-align:middle;">
+              <img src="cid:${LOGO_CID}" width="40" height="40" alt="${APP_NAME} logo" style="display:block;border:0;outline:none;width:40px;height:40px;" />
+            </td>
+            <td style="padding-left:12px;vertical-align:middle;font-size:22px;font-weight:800;letter-spacing:-0.3px;color:#ffffff;">${APP_NAME}</td>
           </tr></table>
         </td></tr>
         <tr><td style="background:${COLORS.card};border-radius:0 0 16px 16px;padding:32px 28px 12px;">

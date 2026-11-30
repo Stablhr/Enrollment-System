@@ -3,6 +3,7 @@ import type {Transporter} from 'nodemailer';
 import {env} from '../config/env';
 import {ApiError} from '../utils/error';
 import {ErrorCodes} from '../constants/errorCodes';
+import {LOGO_CID, logoAttachment} from '../templates/logo';
 
 type SendEmailParams = {
   to: string;
@@ -66,7 +67,9 @@ export const emailService = {
       to,
       subject,
       text,
-      html
+      html,
+      // Templates reference the school logo as cid:cvus-logo; attach the image only when it's used.
+      ...(html?.includes(`cid:${LOGO_CID}`) ? {attachments: [logoAttachment]} : {})
     });
   }
 };
