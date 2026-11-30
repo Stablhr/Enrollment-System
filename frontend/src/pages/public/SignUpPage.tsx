@@ -2,6 +2,7 @@ import {useState} from 'react';
 import type {ChangeEvent, FormEvent} from 'react';
 import {Link, Navigate, useNavigate} from 'react-router-dom';
 import {Alert, FormField, buttonClass, cardClass, inputClass} from '../../components/FormField';
+import {PasswordInput} from '../../components/PasswordInput';
 import {registerStudent} from '../../api/authApi';
 import {getFriendlyErrorMessage} from '../../lib/errors';
 import {emailError, hasErrors, passwordError} from '../../lib/validation';
@@ -73,21 +74,23 @@ export default function SignUpPage() {
     }
   }
 
-  const field = (name: Field, label: string, type = 'text', autoComplete?: string, hint?: string) => (
-    <FormField id={name} label={label} error={errors[name]} hint={hint}>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        className={inputClass}
-        value={form[name]}
-        onChange={update}
-        aria-invalid={!!errors[name]}
-        aria-describedby={`${name}-error`}
-      />
-    </FormField>
-  );
+  const field = (name: Field, label: string, type = 'text', autoComplete?: string, hint?: string) => {
+    const props = {
+      id: name,
+      name,
+      autoComplete,
+      className: inputClass,
+      value: form[name],
+      onChange: update,
+      'aria-invalid': !!errors[name],
+      'aria-describedby': `${name}-error`
+    };
+    return (
+      <FormField id={name} label={label} error={errors[name]} hint={hint}>
+        {type === 'password' ? <PasswordInput {...props} /> : <input type={type} {...props} />}
+      </FormField>
+    );
+  };
 
   return (
     <div className="mx-auto max-w-lg">

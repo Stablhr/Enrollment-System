@@ -1,7 +1,8 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {ChangeEvent, FormEvent} from 'react';
 import {Link, useNavigate, useSearchParams} from 'react-router-dom';
 import {Alert, FormField, buttonClass, cardClass, inputClass} from '../../components/FormField';
+import {PasswordInput} from '../../components/PasswordInput';
 import {resendPasswordResetCode, resetPassword} from '../../api/authApi';
 import {getFriendlyErrorMessage} from '../../lib/errors';
 import {codeError, emailError, hasErrors, passwordError} from '../../lib/validation';
@@ -54,19 +55,25 @@ export default function ResetPasswordPage() {
     }
   }
 
-  const input = (id: Field, label: string, value: string, onChange: (v: string) => void, type = 'text') => (
-    <FormField id={id} label={label} error={errors[id]}>
-      <input
-        id={id}
-        type={type}
-        className={inputClass}
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        aria-invalid={!!errors[id]}
-        aria-describedby={`${id}-error`}
-      />
-    </FormField>
-  );
+  const input = (id: Field, label: string, value: string, onChange: (v: string) => void, type = 'text') => {
+    const props = {
+      id,
+      className: inputClass,
+      value,
+      onChange: (e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value),
+      'aria-invalid': !!errors[id],
+      'aria-describedby': `${id}-error`
+    };
+    return (
+      <FormField id={id} label={label} error={errors[id]}>
+        {type === 'password' ? (
+          <PasswordInput autoComplete="new-password" {...props} />
+        ) : (
+          <input type={type} {...props} />
+        )}
+      </FormField>
+    );
+  };
 
   return (
     <div className="mx-auto max-w-md">

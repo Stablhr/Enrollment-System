@@ -2,6 +2,7 @@ import {useState} from 'react';
 import type {FormEvent} from 'react';
 import {Link, Navigate, useLocation, useNavigate} from 'react-router-dom';
 import {Alert, FormField, buttonClass, cardClass, inputClass} from '../../components/FormField';
+import {PasswordInput} from '../../components/PasswordInput';
 import {homePathFor, useAuthStore} from '../../stores/authStore';
 import {getFriendlyErrorMessage} from '../../lib/errors';
 import {emailError, hasErrors} from '../../lib/validation';
@@ -71,9 +72,8 @@ export default function SignInPage() {
             />
           </FormField>
           <FormField id="password" label="Password" error={errors.password}>
-            <input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="current-password"
               className={inputClass}
               value={password}
