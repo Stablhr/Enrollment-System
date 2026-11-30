@@ -5,8 +5,12 @@ import {userRepository} from '../repositories/user.repository';
 import {ApiError} from '../utils/error';
 import {ErrorCodes} from '../constants/errorCodes';
 import {DOCUMENT_KINDS, DocumentKind} from '../constants/enrollment';
-import {CreateApplicationInput} from '../dtos/application.dto';
+import {CreateApplicationInput, DecisionInput, ListQueryInput} from '../dtos/application.dto';
 import {JwtPayload} from '../middleware/auth';
+import {ApplicationDocument} from '../models/Application.model';
+import {emailService} from './email.service';
+import {decisionLetterEmailTemplate} from '../templates/decisionLetterEmail';
+import {logger} from '../logging/logger';
 
 export type UploadedDocuments = Partial<Record<DocumentKind, Express.Multer.File[]>>;
 
@@ -16,6 +20,21 @@ function notFound() {
 
 function assertId(id: string) {
   if (!mongoose.isValidObjectId(id)) throw notFound();
+}
+
+const PAGE_SIZE = 10;
+
+async function sendLetter(application: ApplicationDocument) {
+  const letter = decisionLetterEmailTemplate({
+    firstName: application.firstName,
+    lastName: application.lastName,
+    program: application.program,
+    status: application.status as 'qualified' | 'not_qualified',
+    remarks: application.remarks
+  });
+  await emailService.sendEmail({to: application.email, ...letter});
+  await applicationRepository.setLetterSent(application.id, true);
+  application.letterSent = true;
 }
 
 export const applicationService = {
@@ -71,6 +90,65 @@ export const applicationService = {
     const existing = await applicationRepository.findById(id);
     if (!existing || existing.student.toString() !== studentId) throw notFound();
     throw new ApiError(409, ErrorCodes.APPLICATION_NOT_PENDING, 'Only pending applications can be withdrawn');
+  },
+
+  async stats() {
+    const [byStatus, byProgram] = await Promise.all([
+      applicationRepository.countByStatus(),
+      applicationRepository.countByProgram()
+    ]);
+    const total = Object.values(byStatus).reduce((sum, n) => sum + n, 0);
+    return {total, byStatus, byProgram};
+  },
+
+  async list(query: ListQueryInput) {
+    const {page, ...filter} = query;
+    const [items, total] = await Promise.all([
+      applicationRepository.list(filter, (page - 1) * PAGE_SIZE, PAGE_SIZE),
+      applicationRepository.count(filter)
+    ]);
+    return {items, total, page, pageSize: PAGE_SIZE};
+  },
+
+  async getById(id: string) {
+    assertId(id);
+    const application = await applicationRepository.findById(id);
+    if (!application) throw notFound();
+    return application;
+  },
+
+  async decide(id: string, facultyId: string, input: DecisionInput) {
+    assertId(id);
+    const application = await applicationRepository.decide(id, {...input, reviewedBy: facultyId});
+    if (!application) {
+      if (!(await applicationRepository.findById(id))) throw notFound();
+      throw new ApiError(409, ErrorCodes.APPLICATION_NOT_PENDING, 'This application has already been decided');
+    }
+
+    try {
+      await sendLetter(application);
+    } catch (error) {
+      logger.error({err: error, applicationId: id}, 'Failed to send decision letter');
+    }
+    return application;
+  },
+
+  async resendLetter(id: string) {
+    const application = await this.getById(id);
+    if (application.status === 'pending') {
+      throw new ApiError(409, ErrorCodes.APPLICATION_NOT_PENDING, 'This application has not been decided yet');
+    }
+    if (application.letterSent) {
+      throw new ApiError(409, ErrorCodes.LETTER_ALREADY_SENT, 'The letter was already sent');
+    }
+
+    try {
+      await sendLetter(application);
+    } catch (error) {
+      logger.error({err: error, applicationId: id}, 'Failed to resend decision letter');
+      throw new ApiError(502, ErrorCodes.INTERNAL_ERROR, 'Could not send the letter, try again');
+    }
+    return application;
   },
 
   async getFile(auth: JwtPayload, applicationId: string, fileId: string) {
