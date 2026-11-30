@@ -46,6 +46,18 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction) {
   }
 }
 
+export function requireStudent(req: Request, _res: Response, next: NextFunction) {
+  if (!req.auth) {
+    return next(new ApiError(401, ErrorCodes.UNAUTHORIZED, 'Not authenticated'));
+  }
+
+  if (req.auth.type !== 'user') {
+    return next(new ApiError(403, ErrorCodes.FORBIDDEN, 'Student access required'));
+  }
+
+  return next();
+}
+
 export function requireAdmin(req: Request, _res: Response, next: NextFunction) {
   if (!req.auth) {
     return next(new ApiError(401, ErrorCodes.UNAUTHORIZED, 'Not authenticated'));
