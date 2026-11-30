@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 import {Link} from 'react-router-dom';
 import {SectionHeading} from '../../components/SectionHeading';
-import {StatusBadge} from '../../components/StatusBadge';
+import {IdLanyard} from '../../components/IdLanyard';
 import {buttonClass, secondaryButtonClass} from '../../components/FormField';
 import {DOCUMENT_KINDS, DOCUMENT_LABELS, PROGRAMS, PROGRAM_NAMES} from '../../lib/enrollment';
 import type {Program} from '../../lib/enrollment';
@@ -52,26 +52,6 @@ const STEPS = [
   }
 ];
 
-/** A sample result card: shows visitors what they will get, the way a product shot would. */
-function ResultPreview() {
-  return (
-    <div className="relative w-60 rotate-[-4deg] rounded-2xl border border-edge bg-card p-4 shadow-2xl shadow-black/60 sm:w-80 sm:p-5">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-mist">Application result</span>
-        <StatusBadge status="qualified" />
-      </div>
-      <p className="mt-4 text-lg font-semibold text-white">Maria Santos</p>
-      <p className="text-sm text-mist">BS Information Technology</p>
-      <div className="mt-4 space-y-2 border-t border-edge pt-4" aria-hidden="true">
-        <span className="block h-2 w-full rounded-full bg-raised" />
-        <span className="block h-2 w-5/6 rounded-full bg-raised" />
-        <span className="block h-2 w-2/3 rounded-full bg-raised" />
-      </div>
-      <p className="mt-4 text-xs text-mist">Letter sent to your email</p>
-    </div>
-  );
-}
-
 export default function HomePage() {
   const user = useAuthStore(s => s.user);
   const applyTarget = user ? homePathFor(user) : '/sign-up';
@@ -90,11 +70,11 @@ export default function HomePage() {
             email once the faculty has decided.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
-            <Link to={applyTarget} className={`${buttonClass} px-6 py-3`}>
+            <Link to={applyTarget} className={`${buttonClass} px-4 py-3 sm:px-6`}>
               {user ? 'Go to my page' : 'Start my application'}
             </Link>
             {!user && (
-              <Link to="/sign-in" className={`${secondaryButtonClass} px-6 py-3`}>
+              <Link to="/sign-in" className={`${secondaryButtonClass} px-4 py-3 sm:px-6`}>
                 I already applied
               </Link>
             )}
@@ -109,7 +89,7 @@ export default function HomePage() {
             ENROLL
           </span>
           <div className="relative mr-16 sm:mr-0 md:mr-24 lg:mr-36">
-            <ResultPreview />
+            <IdLanyard />
           </div>
         </div>
       </section>
