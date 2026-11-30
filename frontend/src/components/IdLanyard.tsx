@@ -1,8 +1,9 @@
 import {useEffect, useRef} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
 import {LogoMark} from './LogoMark';
+import samplePhoto from '../assets/sample-student.jpg';
 
-// Sample student shown on the card (fictional).
+// Sample student shown on the card (fictional name and details).
 const SAMPLE = {
   name: 'Maria Santos',
   program: 'BS Information Technology',
@@ -53,11 +54,8 @@ function CardFront() {
       </div>
 
       <div className="flex flex-1 flex-col items-center px-4 pt-4 text-center">
-        <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-xl bg-[#d9dee5] sm:h-24 sm:w-24">
-          <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden="true">
-            <circle cx="32" cy="24" r="12" fill="#9aa3ae" />
-            <path d="M8 64c2-14 12-22 24-22s22 8 24 22Z" fill="#9aa3ae" />
-          </svg>
+        <div className="h-20 w-20 overflow-hidden rounded-xl bg-[#d9dee5] sm:h-24 sm:w-24">
+          <img src={samplePhoto} alt="" draggable={false} className="h-full w-full object-cover" />
         </div>
         <p className="mt-3 text-base font-bold leading-tight sm:text-lg">{SAMPLE.name}</p>
         <p className="mt-0.5 text-[11px] text-[#5b6370] sm:text-xs">{SAMPLE.program}</p>
