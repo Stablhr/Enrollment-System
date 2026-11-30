@@ -1,23 +1,17 @@
+import {APP_NAME, banner, button, detailRow, emailLayout, heading, list, paragraph} from './layout';
+
 type DecisionLetterParams = {
   firstName: string;
   lastName: string;
   program: string;
   status: 'qualified' | 'not_qualified';
   remarks?: string;
+  /** Site address for the button; the button is left out when it isn't set. */
+  appUrl?: string;
 };
 
-const APP_NAME = 'CVUS';
-
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-export function decisionLetterParagraphs({program, status, remarks}: DecisionLetterParams) {
+/** Letter wording, also shown on the student's page (frontend/src/lib/enrollment.ts) — keep them in sync. */
+export function decisionLetterParagraphs({program, status, remarks}: Pick<DecisionLetterParams, 'program' | 'status' | 'remarks'>) {
   if (status === 'qualified') {
     return [
       `Congratulations! We are pleased to inform you that you have qualified for the ${program} program.`,
@@ -31,45 +25,52 @@ export function decisionLetterParagraphs({program, status, remarks}: DecisionLet
   ];
 }
 
+const NEXT_STEPS = [
+  'The Registrar’s Office will email you your enrollment schedule.',
+  'Prepare the original copies of the documents you uploaded. You will show them when you enroll.',
+  'Keep this email for your records.'
+];
+
 export function decisionLetterEmailTemplate(params: DecisionLetterParams) {
-  const subject =
-    params.status === 'qualified'
-      ? 'Your application has been accepted'
-      : 'Update on your application';
+  const qualified = params.status === 'qualified';
+  const subject = qualified
+    ? `You qualified for ${params.program} at ${APP_NAME}`
+    : `Update on your ${params.program} application at ${APP_NAME}`;
   const greeting = `Dear ${params.firstName} ${params.lastName},`;
   const paragraphs = decisionLetterParagraphs(params);
+  const link = params.appUrl
+    ? qualified
+      ? {label: 'View my application', href: `${params.appUrl.replace(/\/+$/, '')}/student`}
+      : {label: 'Apply again', href: `${params.appUrl.replace(/\/+$/, '')}/student/apply`}
+    : null;
 
-  const text = [greeting, ...paragraphs, `Sincerely,\nThe ${APP_NAME} Faculty`].join('\n\n');
+  const text = [
+    greeting,
+    ...paragraphs,
+    ...(qualified ? ['What happens next:', ...NEXT_STEPS.map(s => `- ${s}`)] : []),
+    ...(link ? [`${link.label}: ${link.href}`] : []),
+    `Sincerely,\nThe ${APP_NAME} Admissions Faculty`
+  ].join('\n\n');
 
-  const html = `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${subject}</title>
-  </head>
-  <body style="margin:0;padding:0;background:#f5f7fb;font-family:Arial,Helvetica,sans-serif;">
-    <div style="max-width:520px;margin:0 auto;padding:24px;">
-      <div style="background:#ffffff;border-radius:14px;padding:24px;border:1px solid #e7eaf2;">
-        <div style="font-size:18px;font-weight:700;color:#111827;">${APP_NAME}</div>
-        <div style="margin-top:12px;font-size:14px;color:#374151;line-height:1.5;">${escapeHtml(greeting)}</div>
-        ${paragraphs
-          .map(
-            p =>
-              `<div style="margin-top:10px;font-size:14px;color:#374151;line-height:1.5;">${escapeHtml(p)}</div>`
-          )
-          .join('\n        ')}
-        <div style="margin-top:14px;font-size:13px;color:#6b7280;line-height:1.5;">
-          Sincerely,<br />
-          The ${APP_NAME} Faculty
-        </div>
-      </div>
-      <div style="margin-top:14px;text-align:center;font-size:12px;color:#9ca3af;">
-        © ${new Date().getFullYear()} ${APP_NAME}
-      </div>
-    </div>
-  </body>
-</html>`;
+  const body =
+    paragraph(greeting) +
+    banner(qualified ? 'You qualified!' : 'Application result: not qualified', qualified ? 'success' : 'neutral') +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;">
+      ${detailRow('Applicant', `${params.firstName} ${params.lastName}`)}
+      ${detailRow('Program', params.program)}
+      ${detailRow('Result', qualified ? 'Qualified' : 'Not qualified')}
+    </table>` +
+    paragraphs.map(paragraph).join('') +
+    (qualified ? heading('What happens next') + list(NEXT_STEPS) : '') +
+    (link ? button(link.label, link.href) : '');
+
+  const html = emailLayout({
+    title: subject,
+    preheader: qualified
+      ? `Congratulations, you qualified for ${params.program}.`
+      : `The faculty has reviewed your ${params.program} application.`,
+    body
+  });
 
   return {subject, text, html};
 }

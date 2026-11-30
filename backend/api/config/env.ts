@@ -16,7 +16,8 @@ const envSchema = z.object({
   SMTP_FROM: z.string().optional(),
   COOKIE_SECURE: z.string().optional(),
   COOKIE_SAMESITE: z.enum(['strict', 'lax', 'none']).optional(),
-  CORS_ORIGINS: z.string().optional()
+  CORS_ORIGINS: z.string().optional(),
+  APP_URL: z.string().url().optional()
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -30,5 +31,7 @@ if (!parsed.success) {
 
 export const env = {
   ...parsed.data,
-  PORT: parsed.data.PORT ? Number(parsed.data.PORT) : 5000
+  PORT: parsed.data.PORT ? Number(parsed.data.PORT) : 5000,
+  // Links in emails point here; defaults to the first allowed frontend origin.
+  APP_URL: parsed.data.APP_URL ?? parsed.data.CORS_ORIGINS?.split(',')[0]?.trim() ?? undefined
 };

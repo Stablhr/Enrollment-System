@@ -11,6 +11,7 @@ import {ApplicationDocument} from '../models/Application.model';
 import {emailService} from './email.service';
 import {decisionLetterEmailTemplate} from '../templates/decisionLetterEmail';
 import {logger} from '../logging/logger';
+import {env} from '../config/env';
 
 export type UploadedDocuments = Partial<Record<DocumentKind, Express.Multer.File[]>>;
 
@@ -34,7 +35,8 @@ async function sendLetter(application: ApplicationDocument) {
     lastName: application.lastName,
     program: application.program,
     status: application.status as 'qualified' | 'not_qualified',
-    remarks: application.remarks
+    remarks: application.remarks,
+    appUrl: env.APP_URL
   });
   await emailService.sendEmail({to: application.email, ...letter});
   await applicationRepository.setLetterSent(application.id, true);

@@ -23,7 +23,7 @@ function Letter({application}: {application: Application}) {
       <p className="mt-4">
         Sincerely,
         <br />
-        The CVUS Faculty
+        The CVUS Admissions Faculty
       </p>
     </div>
   );
