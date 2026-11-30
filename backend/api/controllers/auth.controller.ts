@@ -1,6 +1,8 @@
 import {Request, Response, NextFunction} from 'express';
 import {CookieOptions} from 'express';
 import {authService} from '../services/auth.service';
+import {userRepository} from '../repositories/user.repository';
+import {adminRepository} from '../repositories/admin.repository';
 import {ApiError} from '../utils/error';
 import {ErrorCodes} from '../constants/errorCodes';
 import {env} from '../config/env';
@@ -31,10 +33,21 @@ export const authController = {
         throw new ApiError(401, ErrorCodes.UNAUTHORIZED, 'Invalid token');
       }
 
+      const account =
+        req.auth.type === 'admin'
+          ? await adminRepository.findById(req.auth.userId)
+          : await userRepository.findById(req.auth.userId);
+      if (!account) {
+        throw new ApiError(401, ErrorCodes.UNAUTHORIZED, 'Account not found');
+      }
+
       res.status(200).json({
         user: {
           id: req.auth.userId,
-          type: req.auth.type
+          type: req.auth.type,
+          firstName: account.firstName,
+          lastName: account.lastName,
+          email: account.email
         }
       });
     } catch (error) {
