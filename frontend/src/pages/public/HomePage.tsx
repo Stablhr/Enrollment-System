@@ -60,6 +60,11 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="relative grid min-h-[calc(100svh-4rem-1px)] content-center items-center gap-6 py-8 md:grid-cols-[1.1fr_1fr] md:gap-12">
+        {/* Full-width background: escapes the centered content column to reach both screen edges. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 bg-[url(/backgrounds/cvus-background.svg)] bg-[length:auto_130%] bg-[position:83%_0%] md:bg-cover md:bg-[position:70%_center]"
+        />
         <div className="relative z-10">
           <h1 className="text-[2.5rem] font-bold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
             Apply to college without leaving home.

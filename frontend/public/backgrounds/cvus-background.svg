@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice">
+  <!-- CVUS background: charcoal base, cyan glow, dot grid and open "C" rings echoing the logo. -->
+  <defs>
+    <radialGradient id="glow-main" cx="1420" cy="380" r="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1ea7ff" stop-opacity="0.28"/>
+      <stop offset="0.45" stop-color="#1ea7ff" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#1ea7ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-low" cx="220" cy="1040" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1ea7ff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#1ea7ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1c1f" stop-opacity="0"/>
+      <stop offset="1" stop-color="#151619" stop-opacity="0.9"/>
+    </linearGradient>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#ffffff" fill-opacity="0.07"/>
+    </pattern>
+    <!-- dots fade out away from the glow -->
+    <radialGradient id="dot-fade" cx="1300" cy="420" r="1100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="dot-mask"><rect width="1920" height="1080" fill="url(#dot-fade)"/></mask>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#1b1c1f"/>
+  <rect width="1920" height="1080" fill="url(#glow-main)"/>
+  <rect width="1920" height="1080" fill="url(#glow-low)"/>
+  <rect width="1920" height="1080" fill="url(#dots)" mask="url(#dot-mask)"/>
+
+  <!-- open "C" rings (gap facing right, like the logo), centered on the glow -->
+  <g fill="none" stroke="#1ea7ff" stroke-linecap="round">
+    <path d="M1717 83A420 420 0 1 0 1717 677" stroke-width="2" stroke-opacity="0.35"/>
+    <path d="M1816 -16A560 560 0 1 0 1816 776" stroke-width="1.5" stroke-opacity="0.2"/>
+    <path d="M1915 -115A700 700 0 1 0 1915 875" stroke-width="1" stroke-opacity="0.12"/>
+    <path d="M1618 182A280 280 0 1 0 1618 578" stroke-width="3" stroke-opacity="0.5"/>
+  </g>
+
+  <!-- small diamonds, the center of the logo -->
+  <g fill="#1ea7ff">
+    <path d="M1420 362 1438 380 1420 398 1402 380Z" fill-opacity="0.9"/>
+    <path d="M980 180 988 188 980 196 972 188Z" fill-opacity="0.45"/>
+    <path d="M1180 860 1190 870 1180 880 1170 870Z" fill-opacity="0.35"/>
+    <path d="M420 300 426 306 420 312 414 306Z" fill-opacity="0.3"/>
+  </g>
+
+  <!-- thin accent lines -->
+  <g stroke="#ffffff" stroke-opacity="0.06">
+    <line x1="0" y1="760" x2="1920" y2="560"/>
+    <line x1="0" y1="820" x2="1920" y2="620"/>
+  </g>
+
+  <rect width="1920" height="1080" fill="url(#shade)"/>
+</svg>

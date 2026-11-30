@@ -45,3 +45,9 @@ body {
 .vertical-word {
   writing-mode: vertical-rl;
 }
+
+/* Lets full-width section backgrounds use 100vw without causing sideways scrolling. */
+html,
+body {
+  overflow-x: clip;
+}
