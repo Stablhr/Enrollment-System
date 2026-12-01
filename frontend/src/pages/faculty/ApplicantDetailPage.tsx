@@ -106,6 +106,7 @@ export default function ApplicantDetailPage() {
 
   async function handleResend() {
     if (!application) return;
+    if (application.letterSent && !window.confirm('The student already received this letter. Send it again?')) return;
     setResending(true);
     setError('');
     try {
@@ -221,16 +222,21 @@ export default function ApplicantDetailPage() {
                   <span className="text-mist">Remarks:</span> {application.remarks}
                 </p>
               )}
-              {application.letterSent ? (
-                <p className="text-green-300">Confirmation letter sent.</p>
-              ) : (
-                <div className="space-y-2">
+              <div className="space-y-2">
+                {application.letterSent ? (
+                  <p className="text-green-300">Confirmation letter sent.</p>
+                ) : (
                   <Alert>Letter not sent.</Alert>
-                  <button type="button" className={`${buttonClass} w-full`} disabled={resending} onClick={handleResend}>
-                    {resending ? 'Sending…' : 'Resend letter'}
-                  </button>
-                </div>
-              )}
+                )}
+                <button
+                  type="button"
+                  className={`${application.letterSent ? secondaryButtonClass : buttonClass} w-full`}
+                  disabled={resending}
+                  onClick={handleResend}
+                >
+                  {resending ? 'Sending…' : application.letterSent ? 'Send letter again' : 'Resend letter'}
+                </button>
+              </div>
             </section>
           )}
         </aside>

@@ -26,8 +26,7 @@ const MESSAGES: Record<string, string> = {
   APPLICATION_NOT_FOUND: 'Application not found.',
   APPLICATION_NOT_PENDING: 'This application has already been decided.',
   FILE_TOO_LARGE: 'Each file must be 1 MB or smaller.',
-  INVALID_FILE: 'Only JPG, PNG or PDF files are allowed.',
-  LETTER_ALREADY_SENT: 'The letter was already sent.'
+  INVALID_FILE: 'Only JPG, PNG or PDF files are allowed.'
 };
 
 // Server validation and business messages are written for people, so show them as-is.

@@ -143,10 +143,7 @@ export const applicationService = {
     if (application.status === 'pending') {
       throw new ApiError(409, ErrorCodes.APPLICATION_NOT_PENDING, 'This application has not been decided yet');
     }
-    if (application.letterSent) {
-      throw new ApiError(409, ErrorCodes.LETTER_ALREADY_SENT, 'The letter was already sent');
-    }
-
+    // Resending is allowed even after a successful send, e.g. to replace an email with an outdated link.
     try {
       await sendLetter(application);
     } catch (error) {

@@ -133,11 +133,20 @@ describe('PATCH /api/applications/:id/decision', () => {
 });
 
 describe('POST /api/applications/:id/letter', () => {
-  it('letter already sent → 409 LETTER_ALREADY_SENT', async () => {
+  it('letter already sent → can be sent again (200, emailed once more)', async () => {
     apps.findById.mockResolvedValue(decided({letterSent: true}) as never);
     const res = await faculty('post', `/api/applications/${APP_ID}/letter`);
+    expect(res.status).toBe(200);
+    expect(email.sendEmail).toHaveBeenCalledTimes(1);
+    expect(res.body.application.letterSent).toBe(true);
+  });
+
+  it('pending application → 409 APPLICATION_NOT_PENDING (no letter before a decision)', async () => {
+    apps.findById.mockResolvedValue(decided({status: 'pending'}) as never);
+    const res = await faculty('post', `/api/applications/${APP_ID}/letter`);
     expect(res.status).toBe(409);
-    expect(res.body.code).toBe('LETTER_ALREADY_SENT');
+    expect(res.body.code).toBe('APPLICATION_NOT_PENDING');
+    expect(email.sendEmail).not.toHaveBeenCalled();
   });
 
   it('resend after failure → 200 letterSent true', async () => {
