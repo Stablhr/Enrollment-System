@@ -1,1 +1,5 @@
 .superpowers/
+
+.vercel
+.env*
+!.env.example
