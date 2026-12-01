@@ -1,0 +1,6 @@
+# Never upload local secrets or build output; production settings live in the Vercel project.
+.env
+.env.*
+!.env.example
+node_modules
+dist
