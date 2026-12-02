@@ -14,6 +14,7 @@ import {
 } from '../dtos/auth.dto';
 import {
   authLimiter,
+  loginLimiter,
   authActionLimiter,
   authReadLimiter
 } from '../middleware/rateLimit';
@@ -35,7 +36,7 @@ router.post(
   validate(resendVerificationDto),
   authController.resendVerification
 );
-router.post('/login', authLimiter, validate(loginDto), authController.login);
+router.post('/login', loginLimiter, validate(loginDto), authController.login);
 
 router.post(
   '/forgot-password',

@@ -18,7 +18,6 @@ const MESSAGES: Record<string, string> = {
   INVALID_CODE: 'Invalid verification code.',
   EXPIRED_CODE: 'Verification code expired or invalid. Please request a new code.',
   USER_NOT_FOUND: 'User not found.',
-  RATE_LIMIT_EXCEEDED: 'Too many requests. Please wait a moment and try again.',
   NETWORK_ERROR: 'Network error. Please check your connection and try again.',
   UNAUTHORIZED: 'Your session has ended. Please sign in again.',
   FORBIDDEN: 'You do not have access to this page.',
@@ -30,7 +29,7 @@ const MESSAGES: Record<string, string> = {
 };
 
 // Server validation and business messages are written for people, so show them as-is.
-const PASS_THROUGH = new Set(['VALIDATION_ERROR', 'INTERNAL_ERROR']);
+const PASS_THROUGH = new Set(['VALIDATION_ERROR', 'INTERNAL_ERROR', 'RATE_LIMIT_EXCEEDED']);
 
 export function getFriendlyErrorMessage(error: unknown, fallback = 'Something went wrong. Please try again.') {
   if (!isApiError(error)) return fallback;
