@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import type {ChangeEvent, FormEvent} from 'react';
 import {Link, Navigate, useNavigate} from 'react-router-dom';
+import {Busy} from '../../components/Spinner';
 import {Alert, FormField, buttonClass, cardClass, inputClass} from '../../components/FormField';
 import {PasswordInput} from '../../components/PasswordInput';
 import {PasswordRules} from '../../components/PasswordRules';
@@ -111,7 +112,7 @@ export default function SignUpPage() {
           <PasswordRules id="password-rules" password={form.password} />
           {field('confirmPassword', 'Confirm password', 'password', 'new-password')}
           <button type="submit" className={`${buttonClass} w-full`} disabled={submitting}>
-            {submitting ? 'Creating account…' : 'Create account'}
+            {submitting ? <Busy>Creating account…</Busy> : 'Create account'}
           </button>
         </form>
 

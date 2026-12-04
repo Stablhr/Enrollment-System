@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import type {FormEvent} from 'react';
 import {Link, useNavigate, useSearchParams} from 'react-router-dom';
+import {Busy} from '../../components/Spinner';
 import {Alert, FormField, buttonClass, cardClass, inputClass} from '../../components/FormField';
 import {resendVerificationCode, verifyEmail} from '../../api/authApi';
 import {getFriendlyErrorMessage} from '../../lib/errors';
@@ -76,13 +77,13 @@ export default function VerifyEmailPage() {
             />
           </FormField>
           <button type="submit" className={`${buttonClass} w-full`} disabled={submitting}>
-            {submitting ? 'Verifying…' : 'Verify email'}
+            {submitting ? <Busy>Verifying…</Busy> : 'Verify email'}
           </button>
         </form>
 
         <div className="mt-6 flex items-center justify-between text-sm">
           <button type="button" onClick={handleResend} disabled={resending} className="font-medium text-brand-600 hover:underline disabled:opacity-60">
-            {resending ? 'Sending…' : 'Resend code'}
+            {resending ? <Busy>Sending…</Busy> : 'Resend code'}
           </button>
           <Link to="/sign-in" className="text-mist hover:underline">
             Back to sign in

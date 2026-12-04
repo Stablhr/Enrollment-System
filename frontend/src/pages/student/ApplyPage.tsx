@@ -3,7 +3,7 @@ import type {ChangeEvent, FormEvent, ReactNode} from 'react';
 import {Navigate, useNavigate} from 'react-router-dom';
 import {getMyApplications, submitApplication} from '../../api/applicationsApi';
 import {Alert, FormField, buttonClass, cardClass, inputClass} from '../../components/FormField';
-import {Spinner} from '../../components/Spinner';
+import {Busy, Spinner} from '../../components/Spinner';
 import {
   ALLOWED_MIME,
   CONTACT_NUMBER_PATTERN,
@@ -257,7 +257,7 @@ export default function ApplyPage() {
 
         <div className="flex justify-end">
           <button type="submit" className={`${buttonClass} w-full sm:w-auto`} disabled={submitting}>
-            {submitting ? 'Submitting…' : 'Submit application'}
+            {submitting ? <Busy>Submitting…</Busy> : 'Submit application'}
           </button>
         </div>
       </form>

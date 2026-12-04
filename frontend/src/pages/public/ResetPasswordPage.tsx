@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import type {ChangeEvent, FormEvent} from 'react';
 import {Link, useNavigate, useSearchParams} from 'react-router-dom';
+import {Busy} from '../../components/Spinner';
 import {Alert, FormField, buttonClass, cardClass, inputClass} from '../../components/FormField';
 import {PasswordInput} from '../../components/PasswordInput';
 import {PasswordRules} from '../../components/PasswordRules';
@@ -90,7 +91,7 @@ export default function ResetPasswordPage() {
           <PasswordRules id="password-rules" password={password} />
           {input('confirm', 'Confirm new password', confirm, setConfirm, 'password')}
           <button type="submit" className={`${buttonClass} w-full`} disabled={submitting}>
-            {submitting ? 'Saving…' : 'Reset password'}
+            {submitting ? <Busy>Saving…</Busy> : 'Reset password'}
           </button>
         </form>
         <div className="mt-6 flex items-center justify-between text-sm">

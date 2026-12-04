@@ -3,7 +3,7 @@ import {useNavigate} from 'react-router-dom';
 import {getStats} from '../../api/applicationsApi';
 import type {ApplicationStats} from '../../api/applicationsApi';
 import {Alert, cardClass} from '../../components/FormField';
-import {Spinner} from '../../components/Spinner';
+import {LoadingRegion, Skeleton} from '../../components/Spinner';
 import {ProgramBreakdown} from '../../components/ProgramBreakdown';
 import type {ApplicationStatus, Program} from '../../lib/enrollment';
 import {getFriendlyErrorMessage} from '../../lib/errors';
@@ -37,7 +37,36 @@ export default function FacultyDashboardPage() {
   }
 
   if (error) return <Alert>{error}</Alert>;
-  if (!stats) return <Spinner label="Loading dashboard…" />;
+  if (!stats) {
+    return (
+      <LoadingRegion label="Loading dashboard">
+        <div className="space-y-6">
+          <div className="space-y-2">
+            <Skeleton className="h-7 w-56" />
+            <Skeleton className="h-4 w-80 max-w-full" />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[0, 1, 2, 3].map(i => (
+              <div key={i} className="rounded-2xl border border-edge bg-card p-6 space-y-3">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-8 w-12" />
+              </div>
+            ))}
+          </div>
+          <div className="rounded-2xl border border-edge bg-card p-6 space-y-5">
+            <Skeleton className="h-5 w-48" />
+            {[90, 70, 55, 35, 20, 10].map(w => (
+              <div key={w} className="grid grid-cols-[1fr_2.5rem] items-center gap-3 sm:grid-cols-[12rem_1fr_3rem]">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="hidden h-3 sm:block" style={{width: `${w}%`}} />
+                <Skeleton className="h-4 w-6 justify-self-end" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </LoadingRegion>
+    );
+  }
 
   return (
     <div className="space-y-6">

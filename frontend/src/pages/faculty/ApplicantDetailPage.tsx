@@ -3,7 +3,7 @@ import type {FormEvent} from 'react';
 import {Link, useParams} from 'react-router-dom';
 import {decideApplication, getApplication, openApplicationFile, resendLetter} from '../../api/applicationsApi';
 import {Alert, FormField, buttonClass, cardClass, inputClass, secondaryButtonClass} from '../../components/FormField';
-import {Spinner} from '../../components/Spinner';
+import {Busy, LoadingRegion, Skeleton} from '../../components/Spinner';
 import {StatusBadge} from '../../components/StatusBadge';
 import {DOCUMENT_LABELS, PROGRAM_NAMES, formatDate, fullName} from '../../lib/enrollment';
 import type {Application} from '../../lib/enrollment';
@@ -85,7 +85,7 @@ function DecisionPanel({application, onDecided}: {application: Application; onDe
         />
       </FormField>
       <button type="submit" className={`${buttonClass} w-full`} disabled={saving}>
-        {saving ? 'Saving…' : 'Save decision and send letter'}
+        {saving ? <Busy>Saving…</Busy> : 'Save decision and send letter'}
       </button>
     </form>
   );
@@ -136,7 +136,28 @@ export default function ApplicantDetailPage() {
         </Link>
       </div>
     ) : (
-      <Spinner label="Loading application…" />
+      <LoadingRegion label="Loading application">
+        <div className="space-y-6">
+          <Skeleton className="h-4 w-36" />
+          <Skeleton className="h-8 w-64" />
+          <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+            <div className="rounded-2xl border border-edge bg-card p-6 grid gap-4 sm:grid-cols-2">
+              {Array.from({length: 10}, (_, i) => (
+                <div key={i} className="space-y-2">
+                  <Skeleton className="h-3 w-20" />
+                  <Skeleton className="h-4 w-40" />
+                </div>
+              ))}
+            </div>
+            <div className="rounded-2xl border border-edge bg-card p-6 space-y-4">
+              <Skeleton className="h-5 w-24" />
+              <Skeleton className="h-11 w-full" />
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          </div>
+        </div>
+      </LoadingRegion>
     );
   }
 
@@ -234,7 +255,7 @@ export default function ApplicantDetailPage() {
                   disabled={resending}
                   onClick={handleResend}
                 >
-                  {resending ? 'Sending…' : application.letterSent ? 'Send letter again' : 'Resend letter'}
+                  {resending ? <Busy>Sending…</Busy> : application.letterSent ? 'Send letter again' : 'Resend letter'}
                 </button>
               </div>
             </section>

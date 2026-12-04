@@ -3,7 +3,7 @@ import {Link} from 'react-router-dom';
 import {listApplications} from '../../api/applicationsApi';
 import type {ApplicationList} from '../../api/applicationsApi';
 import {Alert, inputClass, secondaryButtonClass} from '../../components/FormField';
-import {Spinner} from '../../components/Spinner';
+import {LoadingRegion, Skeleton} from '../../components/Spinner';
 import {StatusBadge} from '../../components/StatusBadge';
 import {PROGRAMS, STATUS_LABELS, STATUSES, formatDate, fullName} from '../../lib/enrollment';
 import type {Program} from '../../lib/enrollment';
@@ -102,7 +102,23 @@ export default function ApplicantsPage() {
       </div>
 
       {error && <Alert>{error}</Alert>}
-      {!data && !error && <Spinner label="Loading applicants…" />}
+      {!data && !error && (
+        <LoadingRegion label="Loading applicants">
+          <div className="overflow-hidden rounded-2xl border border-edge bg-card">
+            {[0, 1, 2, 3, 4].map(i => (
+              <div key={i} className="flex items-center gap-4 border-b border-edge px-4 py-4 last:border-0">
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3 w-56 max-w-full" />
+                </div>
+                <Skeleton className="h-4 w-12" />
+                <Skeleton className="h-5 w-20 rounded-full" />
+                <Skeleton className="hidden h-4 w-20 md:block" />
+              </div>
+            ))}
+          </div>
+        </LoadingRegion>
+      )}
 
       {data && (
         <div className="overflow-hidden rounded-2xl border border-edge bg-card shadow-sm">

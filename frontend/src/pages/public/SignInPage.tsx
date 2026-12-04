@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import type {FormEvent} from 'react';
 import {Link, Navigate, useLocation, useNavigate} from 'react-router-dom';
+import {Busy} from '../../components/Spinner';
 import {Alert, FormField, buttonClass, cardClass, inputClass} from '../../components/FormField';
 import {PasswordInput} from '../../components/PasswordInput';
 import {homePathFor, useAuthStore} from '../../stores/authStore';
@@ -88,7 +89,7 @@ export default function SignInPage() {
             </Link>
           </div>
           <button type="submit" className={`${buttonClass} w-full`} disabled={submitting}>
-            {submitting ? 'Signing in…' : 'Sign in'}
+            {submitting ? <Busy>Signing in…</Busy> : 'Sign in'}
           </button>
         </form>
 

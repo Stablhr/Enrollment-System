@@ -2,7 +2,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {Link, useLocation} from 'react-router-dom';
 import {getMyApplications, withdrawApplication} from '../../api/applicationsApi';
 import {Alert, buttonClass, cardClass, secondaryButtonClass} from '../../components/FormField';
-import {Spinner} from '../../components/Spinner';
+import {Busy, LoadingRegion, Skeleton} from '../../components/Spinner';
 import {StatusBadge} from '../../components/StatusBadge';
 import {decisionLetterParagraphs, formatDate, fullName, PROGRAM_NAMES} from '../../lib/enrollment';
 import type {Application} from '../../lib/enrollment';
@@ -86,7 +86,33 @@ export default function StudentHomePage() {
     }
   }
 
-  if (!applications && !error) return <Spinner label="Loading your application…" />;
+  if (!applications && !error) {
+    return (
+      <LoadingRegion label="Loading your application">
+        <div className="mx-auto max-w-3xl space-y-6">
+          <div className="space-y-2">
+            <Skeleton className="h-7 w-48" />
+            <Skeleton className="h-4 w-72 max-w-full" />
+          </div>
+          <div className="rounded-2xl border border-edge bg-card p-6 space-y-5">
+            <div className="flex justify-between">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-5 w-20 rounded-full" />
+            </div>
+            <Skeleton className="h-16 w-full" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[0, 1, 2, 3].map(i => (
+                <div key={i} className="space-y-2">
+                  <Skeleton className="h-3 w-24" />
+                  <Skeleton className="h-4 w-44" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </LoadingRegion>
+    );
+  }
 
   const [latest, ...history] = applications ?? [];
 
@@ -138,7 +164,7 @@ export default function StudentHomePage() {
                 disabled={withdrawing}
                 onClick={() => handleWithdraw(latest._id)}
               >
-                {withdrawing ? 'Withdrawing…' : 'Withdraw application'}
+                {withdrawing ? <Busy>Withdrawing…</Busy> : 'Withdraw application'}
               </button>
             )}
             {latest.status === 'not_qualified' && (

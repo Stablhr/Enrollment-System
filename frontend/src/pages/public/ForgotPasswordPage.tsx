@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import type {FormEvent} from 'react';
 import {Link, useNavigate} from 'react-router-dom';
+import {Busy} from '../../components/Spinner';
 import {Alert, FormField, buttonClass, cardClass, inputClass} from '../../components/FormField';
 import {sendPasswordResetCode} from '../../api/authApi';
 import {getFriendlyErrorMessage} from '../../lib/errors';
@@ -48,7 +49,7 @@ export default function ForgotPasswordPage() {
             />
           </FormField>
           <button type="submit" className={`${buttonClass} w-full`} disabled={submitting}>
-            {submitting ? 'Sending…' : 'Send reset code'}
+            {submitting ? <Busy>Sending…</Busy> : 'Send reset code'}
           </button>
         </form>
         <p className="mt-6 text-center text-sm">
