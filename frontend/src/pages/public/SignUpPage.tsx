@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {ChangeEvent, FormEvent} from 'react';
+import type {ChangeEvent, FormEvent, SyntheticEvent} from 'react';
 import {Link, Navigate, useNavigate} from 'react-router-dom';
 import {Busy} from '../../components/Spinner';
 import {Alert, FormField, buttonClass, cardClass, inputClass} from '../../components/FormField';
@@ -87,9 +87,22 @@ export default function SignUpPage() {
       'aria-invalid': !!errors[name],
       'aria-describedby': name === 'password' ? 'password-error password-rules' : `${name}-error`
     };
+    // New passwords must be typed, so the confirm field really double-checks them: no copy, cut, paste or drop.
+    const typeOnly = (e: SyntheticEvent) => {
+      e.preventDefault();
+      setErrors(err => ({...err, [name]: 'Please type your password. Copying and pasting is turned off here.'}));
+    };
+    const passwordProps = {...props, onCopy: typeOnly, onCut: typeOnly, onPaste: typeOnly, onDrop: typeOnly};
     return (
       <FormField id={name} label={label} error={errors[name]} hint={hint}>
-        {type === 'password' ? <PasswordInput {...props} /> : <input type={type} {...props} />}
+        {name === 'password' ? (
+          <PasswordInput {...passwordProps} />
+        ) : name === 'confirmPassword' ? (
+          // No show/hide button here: the student re-types the password without looking at it.
+          <input type="password" {...passwordProps} />
+        ) : (
+          <input type={type} {...props} />
+        )}
       </FormField>
     );
   };
