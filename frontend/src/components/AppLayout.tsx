@@ -31,7 +31,8 @@ export function Logo() {
 export function AppLayout() {
   const {user, signOut} = useAuthStore();
   const navigate = useNavigate();
-  const isHome = useLocation().pathname === '/';
+  const {pathname} = useLocation();
+  const isHome = pathname === '/';
   const [menuOpen, setMenuOpen] = useState(false);
   const links = LINKS[user?.type ?? 'guest'];
 
@@ -68,7 +69,7 @@ export function AppLayout() {
           </button>
 
           <nav
-            className={`${menuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-1 border-b border-edge bg-night p-4 md:static md:flex md:flex-row md:items-center md:gap-8 md:border-0 md:bg-transparent md:p-0`}
+            className={`${menuOpen ? 'flex animate-menu-in md:animate-none' : 'hidden'} absolute inset-x-0 top-full flex-col gap-1 border-b border-edge bg-night p-4 md:static md:flex md:flex-row md:items-center md:gap-8 md:border-0 md:bg-transparent md:p-0`}
           >
             {links.map(link => (
               <NavLink key={link.to} to={link.to} end className={linkClass} onClick={() => setMenuOpen(false)}>
@@ -103,7 +104,10 @@ export function AppLayout() {
 
       {/* The home page sections size themselves to the screen, so it gets no extra padding. */}
       <main className={`mx-auto w-full max-w-6xl flex-1 px-4 ${isHome ? "" : "py-10"}`}>
-        <Outlet />
+        {/* Keyed by path so each page change replays the fade-up. */}
+        <div key={pathname} className="animate-page-in">
+          <Outlet />
+        </div>
       </main>
 
       <footer className={`bg-deep ${isHome ? "" : "mt-16"}`}>

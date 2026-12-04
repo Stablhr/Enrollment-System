@@ -4,10 +4,10 @@ export const inputClass =
   'block w-full rounded-lg border border-edge bg-raised px-3 py-2 text-sm text-fog placeholder:text-dim focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-red-500/20 disabled:bg-raised';
 
 export const buttonClass =
-  'inline-flex items-center justify-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-brand-900 hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex items-center justify-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-brand-900 transition hover:bg-brand-700 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:opacity-60';
 
 export const secondaryButtonClass =
-  'inline-flex items-center justify-center rounded-lg border border-edge bg-transparent px-4 py-2 text-sm font-semibold text-fog hover:border-mist hover:bg-raised disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex items-center justify-center rounded-lg border border-edge bg-transparent px-4 py-2 text-sm font-semibold text-fog transition hover:border-mist hover:bg-raised active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60';
 
 export const cardClass = 'rounded-2xl border border-edge bg-card p-6';
 
@@ -45,7 +45,7 @@ export function Alert({kind = 'error', children}: {kind?: 'error' | 'success' | 
     info: 'border-brand-100 bg-brand-50 text-fog'
   }[kind];
   return (
-    <div role={kind === 'error' ? 'alert' : 'status'} className={`rounded-lg border px-4 py-3 text-sm ${styles}`}>
+    <div role={kind === 'error' ? 'alert' : 'status'} className={`animate-fade-in rounded-lg border px-4 py-3 text-sm ${styles}`}>
       {children}
     </div>
   );

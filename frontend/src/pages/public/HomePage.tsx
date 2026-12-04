@@ -1,5 +1,6 @@
-import type {ReactNode} from 'react';
+import type {CSSProperties, ReactNode} from 'react';
 import {Link} from 'react-router-dom';
+import {useReveal} from '../../lib/useReveal';
 import {SectionHeading} from '../../components/SectionHeading';
 import {IdLanyard} from '../../components/IdLanyard';
 import {buttonClass, secondaryButtonClass} from '../../components/FormField';
@@ -55,6 +56,9 @@ const STEPS = [
 export default function HomePage() {
   const user = useAuthStore(s => s.user);
   const applyTarget = user ? homePathFor(user) : '/sign-up';
+  const programsRef = useReveal<HTMLUListElement>();
+  const stepsRef = useReveal<HTMLOListElement>();
+  const prepareRef = useReveal<HTMLDivElement>();
 
   return (
     <div>
@@ -96,12 +100,12 @@ export default function HomePage() {
         <SectionHeading watermark="Programs" title="Which program are you applying for?">
           Ten undergraduate programs accept first-year applicants this school year.
         </SectionHeading>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-          {PROGRAMS.map(program => (
-            <li key={program}>
+        <ul ref={programsRef} className="reveal-group grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+          {PROGRAMS.map((program, i) => (
+            <li key={program} style={{'--i': i} as CSSProperties}>
               <Link
                 to={applyTarget}
-                className="group flex h-full flex-col justify-between rounded-2xl border border-edge bg-card px-4 py-3 transition-colors hover:border-brand-600 sm:p-5"
+                className="group flex h-full flex-col justify-between rounded-2xl border border-edge bg-card px-4 py-3 lift hover:border-brand-600 sm:p-5"
               >
                 <span className="text-xl font-bold tracking-tight text-white group-hover:text-brand-600 sm:text-2xl">
                   {PROGRAM_CODES[program]}
@@ -116,9 +120,9 @@ export default function HomePage() {
       {/* Steps */}
       <section className={SCREEN}>
         <SectionHeading watermark="Process" title="Four steps from sign-up to result" />
-        <ol className="grid gap-4 md:grid-cols-2">
+        <ol ref={stepsRef} className="reveal-group grid gap-4 md:grid-cols-2">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="flex gap-4 rounded-2xl border border-edge bg-card p-4 sm:gap-5 sm:p-6">
+            <li key={step.title} style={{'--i': i} as CSSProperties} className="flex gap-4 rounded-2xl border border-edge bg-card p-4 sm:gap-5 sm:p-6">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 sm:h-14 sm:w-14">
                 {step.icon}
               </span>
@@ -139,9 +143,9 @@ export default function HomePage() {
         <SectionHeading watermark="Prepare" title="Have these ready before you start">
           Scan or take a clear photo of each one. JPG, PNG or PDF, up to 1 MB each.
         </SectionHeading>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {DOCUMENT_KINDS.map(kind => (
-            <div key={kind} className="rounded-2xl border border-dashed border-edge p-4 text-center sm:p-5">
+        <div ref={prepareRef} className="reveal-group grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {DOCUMENT_KINDS.map((kind, i) => (
+            <div key={kind} style={{'--i': i} as CSSProperties} className="rounded-2xl border border-dashed border-edge p-4 text-center sm:p-5">
               <p className="font-medium text-fog">{DOCUMENT_LABELS[kind]}</p>
             </div>
           ))}

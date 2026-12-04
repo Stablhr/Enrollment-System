@@ -52,7 +52,7 @@ export default function FacultyDashboardPage() {
             key={card.key}
             type="button"
             onClick={() => openList(card.key)}
-            className={`${cardClass} text-left transition hover:border-brand-600 hover:shadow-md`}
+            className={`${cardClass} lift text-left hover:border-brand-600`}
           >
             <p className="text-sm text-mist">{card.label}</p>
             <p className={`mt-2 text-3xl font-bold ${card.tone}`}>

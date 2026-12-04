@@ -21,6 +21,29 @@
   --color-brand-600: #1ea7ff;
   --color-brand-700: #5cc2ff;
   --color-brand-900: #0a1620;
+
+  /* Motion */
+  --animate-page-in: page-in 0.35s ease-out both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-menu-in: menu-in 0.2s ease-out both;
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
 }
 
 html {
@@ -40,6 +63,52 @@ body {
 .watermark {
   @apply pointer-events-none absolute inset-x-0 -top-6 select-none text-center font-bold leading-none tracking-tight text-brand-600/10 sm:-top-10;
   font-size: clamp(3.5rem, 11vw, 7.5rem);
+}
+
+/* Scroll reveal: children of a .reveal-group fade up in a ripple once useReveal marks it visible.
+   Each child sets --i (its index) for the stagger. Hover effects go on an inner element so they don't inherit the delay. */
+.reveal-group > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.5s ease-out;
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+.reveal-group.is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hover lift for clickable cards. */
+.lift {
+  transition:
+    transform 0.2s ease-out,
+    box-shadow 0.2s ease-out,
+    border-color 0.2s ease-out;
+}
+.lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px -14px rgb(0 0 0 / 0.7);
+}
+
+/* Visitors who ask their system for less motion get none of the above. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .reveal-group > * {
+    opacity: 1;
+    transform: none;
+  }
+  .lift:hover {
+    transform: none;
+  }
 }
 
 /* Lets full-width section backgrounds use 100vw without causing sideways scrolling. */
