@@ -4,7 +4,7 @@ import {getStats} from '../../api/applicationsApi';
 import type {ApplicationStats} from '../../api/applicationsApi';
 import {Alert, cardClass} from '../../components/FormField';
 import {Spinner} from '../../components/Spinner';
-import {PROGRAMS, PROGRAM_NAMES} from '../../lib/enrollment';
+import {ProgramBreakdown} from '../../components/ProgramBreakdown';
 import type {ApplicationStatus, Program} from '../../lib/enrollment';
 import {getFriendlyErrorMessage} from '../../lib/errors';
 import {useApplicantFilterStore} from '../../stores/applicantFilterStore';
@@ -39,8 +39,6 @@ export default function FacultyDashboardPage() {
   if (error) return <Alert>{error}</Alert>;
   if (!stats) return <Spinner label="Loading dashboard…" />;
 
-  const maxProgram = Math.max(1, ...Object.values(stats.byProgram));
-
   return (
     <div className="space-y-6">
       <div>
@@ -65,31 +63,7 @@ export default function FacultyDashboardPage() {
         ))}
       </div>
 
-      <section className={cardClass}>
-        <h2 className="text-lg font-semibold text-white">Applicants per program</h2>
-        <ul className="mt-4 space-y-3">
-          {PROGRAMS.map(program => (
-            <li key={program}>
-              <button
-                type="button"
-                onClick={() => openList('all', program)}
-                className="grid w-full grid-cols-[7rem_1fr_2.5rem] items-center gap-3 text-left text-sm hover:text-brand-700 sm:grid-cols-[14rem_1fr_3rem]"
-              >
-                <span className="truncate font-medium" title={PROGRAM_NAMES[program]}>
-                  {program}
-                </span>
-                <span className="h-2.5 overflow-hidden rounded-full bg-raised">
-                  <span
-                    className="block h-full rounded-full bg-brand-600"
-                    style={{width: `${(stats.byProgram[program] / maxProgram) * 100}%`}}
-                  />
-                </span>
-                <span className="text-right font-semibold text-fog">{stats.byProgram[program]}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <ProgramBreakdown byProgram={stats.byProgram} onOpen={openList} />
     </div>
   );
 }

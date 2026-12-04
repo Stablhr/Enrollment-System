@@ -4,7 +4,7 @@ import {applicationFileRepository} from '../repositories/applicationFile.reposit
 import {userRepository} from '../repositories/user.repository';
 import {ApiError} from '../utils/error';
 import {ErrorCodes} from '../constants/errorCodes';
-import {DOCUMENT_KINDS, DocumentKind} from '../constants/enrollment';
+import {ApplicationStatus, DOCUMENT_KINDS, DocumentKind, STATUSES} from '../constants/enrollment';
 import {CreateApplicationInput, DecisionInput, ListQueryInput} from '../dtos/application.dto';
 import {JwtPayload} from '../middleware/auth';
 import {ApplicationDocument} from '../models/Application.model';
@@ -98,10 +98,11 @@ export const applicationService = {
   },
 
   async stats() {
-    const [byStatus, byProgram] = await Promise.all([
-      applicationRepository.countByStatus(),
-      applicationRepository.countByProgram()
-    ]);
+    const byProgram = await applicationRepository.countByProgramAndStatus();
+    const byStatus = Object.fromEntries(STATUSES.map(s => [s, 0])) as Record<ApplicationStatus, number>;
+    for (const counts of Object.values(byProgram)) {
+      for (const s of STATUSES) byStatus[s] += counts[s];
+    }
     const total = Object.values(byStatus).reduce((sum, n) => sum + n, 0);
     return {total, byStatus, byProgram};
   },

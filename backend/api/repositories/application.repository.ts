@@ -31,16 +31,19 @@ function toQuery(filter: ApplicationListFilter): FilterQuery<ApplicationDocument
   return query;
 }
 
-async function countBy<K extends string>(
-  field: 'status' | 'program',
-  keys: readonly K[]
-): Promise<Record<K, number>> {
-  const rows = await ApplicationModel.aggregate<{_id: K; count: number}>([
-    {$group: {_id: `$${field}`, count: {$sum: 1}}}
+export type StatusCounts = Record<ApplicationStatus, number>;
+
+const zeroStatusCounts = (): StatusCounts =>
+  Object.fromEntries(STATUSES.map(s => [s, 0])) as StatusCounts;
+
+/** One query for the dashboard: every program, each with a count per status (zero-filled). */
+async function countByProgramAndStatus(): Promise<Record<Program, StatusCounts>> {
+  const rows = await ApplicationModel.aggregate<{_id: {program: Program; status: ApplicationStatus}; count: number}>([
+    {$group: {_id: {program: '$program', status: '$status'}, count: {$sum: 1}}}
   ]).exec();
-  const result = Object.fromEntries(keys.map(k => [k, 0])) as Record<K, number>;
-  for (const row of rows) {
-    if (row._id in result) result[row._id] = row.count;
+  const result = Object.fromEntries(PROGRAMS.map(p => [p, zeroStatusCounts()])) as Record<Program, StatusCounts>;
+  for (const {_id, count} of rows) {
+    if (result[_id.program] && _id.status in result[_id.program]) result[_id.program][_id.status] = count;
   }
   return result;
 }
@@ -74,9 +77,7 @@ export const applicationRepository = {
   count: (filter: ApplicationListFilter) =>
     ApplicationModel.countDocuments(toQuery(filter)).exec(),
 
-  countByStatus: () => countBy<ApplicationStatus>('status', STATUSES),
-
-  countByProgram: () => countBy<Program>('program', PROGRAMS),
+  countByProgramAndStatus,
 
   decide: (
     id: string,

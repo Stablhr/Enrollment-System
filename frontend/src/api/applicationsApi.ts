@@ -4,7 +4,7 @@ import type {Application, ApplicationStatus, Program} from '../lib/enrollment';
 export type ApplicationStats = {
   total: number;
   byStatus: Record<ApplicationStatus, number>;
-  byProgram: Record<Program, number>;
+  byProgram: Record<Program, Record<ApplicationStatus, number>>;
 };
 
 export type ApplicationListQuery = {

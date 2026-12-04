@@ -11,8 +11,7 @@ jest.mock('../api/repositories/application.repository', () => ({
     findById: jest.fn(),
     list: jest.fn(),
     count: jest.fn(),
-    countByStatus: jest.fn(),
-    countByProgram: jest.fn(),
+    countByProgramAndStatus: jest.fn(),
     decide: jest.fn(),
     setLetterSent: jest.fn()
   }
@@ -64,16 +63,21 @@ describe('faculty access', () => {
 });
 
 describe('GET /api/applications/stats', () => {
-  it('returns zero-filled counts for every status and program', async () => {
-    apps.countByStatus.mockResolvedValue({pending: 2, qualified: 1, not_qualified: 0});
-    apps.countByProgram.mockResolvedValue(
-      Object.fromEntries(PROGRAMS.map(p => [p, p === 'BSIT' ? 3 : 0])) as never
+  it('returns per-program status breakdown and status totals, zero-filled', async () => {
+    const zero = {pending: 0, qualified: 0, not_qualified: 0};
+    apps.countByProgramAndStatus.mockResolvedValue(
+      Object.fromEntries(
+        PROGRAMS.map(p => [p, p === 'BSIT' ? {pending: 2, qualified: 1, not_qualified: 0} : p === 'BSCS' ? {...zero, not_qualified: 1} : zero])
+      ) as never
     );
     const res = await faculty('get', '/api/applications/stats');
     expect(res.status).toBe(200);
-    expect(res.body.stats.total).toBe(3);
+    expect(res.body.stats.total).toBe(4);
+    expect(res.body.stats.byStatus).toEqual({pending: 2, qualified: 1, not_qualified: 1});
     expect(Object.keys(res.body.stats.byStatus)).toEqual([...STATUSES]);
     expect(Object.keys(res.body.stats.byProgram)).toEqual([...PROGRAMS]);
+    expect(res.body.stats.byProgram.BSIT).toEqual({pending: 2, qualified: 1, not_qualified: 0});
+    expect(res.body.stats.byProgram.Accounting).toEqual(zero);
   });
 });
 
