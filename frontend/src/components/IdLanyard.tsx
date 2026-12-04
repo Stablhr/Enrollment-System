@@ -3,18 +3,37 @@ import type {PointerEvent as ReactPointerEvent, ReactNode} from 'react';
 import {LogoMark} from './LogoMark';
 import samplePhoto from '../assets/sample-student.jpg';
 
+/** What the ID shows. The home page passes a qualified student's own card; otherwise the sample is shown. */
+export type IdCardData = {
+  isSample: boolean;
+  firstName: string;
+  lastName: string;
+  program: string;
+  idNumber: string;
+  schoolYear: string;
+  /** Photo URL; when missing the card shows the student's initials. */
+  photoUrl?: string;
+  /** "Label : value" rows on the back. */
+  backRows: [string, string][];
+  contactNumber: string;
+};
+
 // Sample student shown on the card (fictional name and details).
-const SAMPLE = {
+const SAMPLE_CARD: IdCardData = {
+  isSample: true,
   firstName: 'Maria',
   lastName: 'Santos',
   program: 'BSIT',
   idNumber: '2026-00142',
   schoolYear: '2026–2027',
-  birthDate: 'May 14, 2008',
-  bloodType: 'O+',
-  address: '123 Rizal Street, Brgy. San Isidro, Quezon City',
-  emergencyName: 'Rosa Santos',
-  emergencyPhone: '0917 555 0142'
+  photoUrl: samplePhoto,
+  backRows: [
+    ['Date of birth', 'May 14, 2008'],
+    ['Blood type', 'O+'],
+    ['Address', '123 Rizal Street, Brgy. San Isidro, Quezon City'],
+    ['Emergency', 'Rosa Santos']
+  ],
+  contactNumber: '0917 555 0142'
 };
 
 const NAVY = '#0f2a4a';
@@ -127,7 +146,7 @@ function Signature({className}: {className: string}) {
   );
 }
 
-function CardFront() {
+function CardFront({card}: {card: IdCardData}) {
   return (
     <div className="relative h-full bg-white text-[#14161a]">
       {/* navy top with a curved edge, cyan swoosh under it, gray corner bottom-left */}
@@ -147,22 +166,29 @@ function CardFront() {
       </div>
 
       <div className="absolute left-1/2 top-[33cqw] h-[44cqw] w-[44cqw] -translate-x-1/2 rounded-full bg-white p-[1.8cqw] shadow-[0_0_0_0.8cqw_#1ea7ff]">
-        <img src={samplePhoto} alt="" draggable={false} className="h-full w-full rounded-full object-cover" />
+        {card.photoUrl ? (
+          <img src={card.photoUrl} alt="" draggable={false} className="h-full w-full rounded-full object-cover" />
+        ) : (
+          <span className="grid h-full w-full place-items-center rounded-full bg-[#e9edf2] text-[14cqw] font-extrabold" style={{color: NAVY}}>
+            {card.firstName[0]}
+            {card.lastName[0]}
+          </span>
+        )}
       </div>
 
       <div className="absolute inset-x-0 top-[82cqw] text-center">
         <p className="text-[4.4cqw] text-[#6b7480]">Student ID Card</p>
         <p className="mt-[1.5cqw] text-[8.6cqw] font-extrabold uppercase leading-none tracking-tight">
-          <span style={{color: NAVY}}>{SAMPLE.firstName}</span> <span style={{color: CYAN}}>{SAMPLE.lastName}</span>
+          <span style={{color: NAVY}}>{card.firstName}</span> <span style={{color: CYAN}}>{card.lastName}</span>
         </p>
       </div>
 
       <InfoRows
         className="absolute left-[12cqw] top-[104cqw] text-[4.8cqw] leading-tight"
         rows={[
-          ['Program', SAMPLE.program],
-          ['ID no.', SAMPLE.idNumber],
-          ['S.Y.', SAMPLE.schoolYear]
+          ['Program', card.program],
+          ['ID no.', card.idNumber],
+          ['S.Y.', card.schoolYear]
         ]}
       />
 
@@ -207,20 +233,15 @@ function SchoolBuilding({className}: {className: string}) {
   );
 }
 
-function CardBack() {
+function CardBack({card}: {card: IdCardData}) {
   return (
     <div className="relative h-full bg-white text-[#14161a]">
       <InfoRows
         className="px-[7cqw] pt-[8cqw] text-[4.4cqw] leading-snug"
-        rows={[
-          ['Date of birth', SAMPLE.birthDate],
-          ['Blood type', SAMPLE.bloodType],
-          ['Address', SAMPLE.address],
-          ['Emergency', SAMPLE.emergencyName]
-        ]}
+        rows={card.backRows}
       />
       <p className="mt-[3cqw] px-[7cqw] text-[4.4cqw]">
-        Contact no. : <span className="text-[6.2cqw] font-extrabold tracking-tight">{SAMPLE.emergencyPhone}</span>
+        Contact no. : <span className="text-[6.2cqw] font-extrabold tracking-tight">{card.contactNumber}</span>
       </p>
 
       <SchoolBuilding className="absolute left-1/2 top-[78cqw] w-[80cqw] -translate-x-1/2" />
@@ -244,7 +265,7 @@ function CardBack() {
  * A lanyard with a sample student ID that sways on its own, can be dragged and flicked, and flips on tap.
  * Pure CSS 3D + a small spring loop; transforms are written to the DOM directly so React doesn't re-render per frame.
  */
-export function IdLanyard() {
+export function IdLanyard({card = SAMPLE_CARD}: {card?: IdCardData}) {
   const swingRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLButtonElement>(null);
   const [flipped, setFlipped] = useState(false);
@@ -335,7 +356,7 @@ export function IdLanyard() {
           onPointerCancel={onPointerUp}
           onClick={onClick}
           aria-pressed={flipped}
-          aria-label={`Sample student ID of ${SAMPLE.firstName} ${SAMPLE.lastName}, ${SAMPLE.program}. Press to flip the card.`}
+          aria-label={`${card.isSample ? 'Sample student ID' : 'Your student ID'} of ${card.firstName} ${card.lastName}, ${card.program}. Press to flip the card.`}
           className="relative -mt-3 aspect-[60/100] w-44 cursor-grab touch-pan-y select-none rounded-[7%/4.5%] text-left [transform-style:preserve-3d] active:cursor-grabbing sm:w-60"
         >
           <div
@@ -344,12 +365,12 @@ export function IdLanyard() {
           >
             <div className="absolute inset-0 [backface-visibility:hidden] [transform:translateZ(2px)]">
               <Holder>
-                <CardFront />
+                <CardFront card={card} />
               </Holder>
             </div>
             <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(2px)]">
               <Holder>
-                <CardBack />
+                <CardBack card={card} />
               </Holder>
             </div>
             {/* side edges give the holder real thickness when it turns */}

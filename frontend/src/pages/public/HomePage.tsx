@@ -1,6 +1,7 @@
 import type {CSSProperties, ReactNode} from 'react';
 import {Link} from 'react-router-dom';
 import {useReveal} from '../../lib/useReveal';
+import {useMyIdCard} from '../../lib/useMyIdCard';
 import {SectionHeading} from '../../components/SectionHeading';
 import {IdLanyard} from '../../components/IdLanyard';
 import {buttonClass, secondaryButtonClass} from '../../components/FormField';
@@ -59,6 +60,8 @@ export default function HomePage() {
   const programsRef = useReveal<HTMLUListElement>();
   const stepsRef = useReveal<HTMLOListElement>();
   const prepareRef = useReveal<HTMLDivElement>();
+  // A qualified student sees their own ID instead of the sample.
+  const myIdCard = useMyIdCard();
 
   return (
     <div>
@@ -91,7 +94,7 @@ export default function HomePage() {
         </div>
 
         <div className="relative flex min-h-[15rem] items-center justify-center sm:min-h-[22rem]">
-          <IdLanyard />
+          <IdLanyard card={myIdCard ?? undefined} />
         </div>
       </section>
 

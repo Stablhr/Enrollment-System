@@ -34,12 +34,16 @@ export async function withdrawApplication(id: string) {
   await httpClient.delete(`/applications/${id}`);
 }
 
+/** Downloads one uploaded document (faculty, or the student who owns it). */
+export async function fetchApplicationFile(applicationId: string, fileId: string) {
+  return (await httpClient.get<Blob>(`/applications/${applicationId}/files/${fileId}`, {responseType: 'blob'})).data;
+}
+
 /** Opens an uploaded document in a new tab. Call from a click handler so the popup is allowed. */
 export async function openApplicationFile(applicationId: string, fileId: string) {
   const tab = window.open('', '_blank');
   try {
-    const res = await httpClient.get<Blob>(`/applications/${applicationId}/files/${fileId}`, {responseType: 'blob'});
-    const url = URL.createObjectURL(res.data);
+    const url = URL.createObjectURL(await fetchApplicationFile(applicationId, fileId));
     if (tab) tab.location.href = url;
     else window.location.href = url;
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
