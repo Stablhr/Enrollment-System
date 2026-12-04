@@ -1,71 +1,58 @@
 # Security Policy
 
-## Supported Versions
+CVUS stores student applications, personal details and uploaded documents, so we take security reports seriously.
 
-| Version / Branch | Supported |
-| ---------------- | --------- |
-| `production` (latest) | :white_check_mark: |
-| older branches / tags | :x: |
+## Supported version
 
-Only the latest state of the `production` branch receives security fixes.
+| Version | Supported |
+| --- | --- |
+| `main` branch / the live site at [cvus-project.vercel.app](https://cvus-project.vercel.app) | ✅ |
+| Older commits | ❌ |
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-If you discover a security vulnerability in this project, please report it responsibly.
+**Please don't open a public issue for a security problem.**
 
-**Do NOT open a public GitHub issue for security vulnerabilities.**
+Report it privately through GitHub instead:
 
-Instead, please email the maintainer directly:
+1. Open the repository's **[Security tab](https://github.com/Stablhr/Enrollment-System/security)**.
+2. Click **Report a vulnerability**.
+3. Include:
+   - what the problem is and what someone could do with it
+   - steps to reproduce it (which page or API endpoint, and which account type: student or faculty)
+   - any idea for a fix, if you have one
 
-- **Email:** joenelsevellejo831@gmail.com
-- **Subject:** `[SECURITY] express-next-auth-kit - <short description>`
+Only the maintainers can see the report. We'll reply as soon as we can, and credit you once it's fixed unless you'd rather stay anonymous.
 
-Please include:
+## What's already protected
 
-- A description of the vulnerability and its potential impact
-- Steps to reproduce (proof of concept if possible)
-- Affected component(s) (backend / frontend / specific file)
-- Any suggested fix or mitigation
+**Accounts and sign-in**
+- Passwords are hashed with **bcrypt**; new passwords must meet a strength checklist.
+- Sign-in uses **JWT** access and refresh tokens in **HTTP-only cookies**. Refresh tokens rotate on every use, and reusing an old one signs out that whole session family.
+- **CSRF tokens** protect every request that changes data.
+- **Rate limits:** 10 wrong passwords per email per 15 minutes; sign-up, verification and reset codes have their own limit.
+- Faculty accounts can only be created by someone with server access (`npm run seed:admin`); there is no public faculty sign-up.
 
-You can expect an initial response within **72 hours**. If the issue is confirmed, a fix will be released as soon as possible, and you will be credited in the release notes (unless you prefer to remain anonymous).
+**Data and documents**
+- Every request body is validated with **Zod**, and `$`-prefixed keys are stripped to prevent NoSQL injection.
+- Students can only see and download **their own** application and files; faculty actions are checked on the server for every request.
+- Uploads are limited to JPG, PNG or PDF, 1 MB each, and served with the stored file type plus `nosniff`.
+- Faculty remarks and names are escaped before they go into emails.
 
-## Security Measures
+**Hosting**
+- **Helmet** security headers, CORS limited to the site's own address, HTTPS redirect in production.
+- Secrets live only in Vercel's project settings; `.env` files are never committed or uploaded (both apps have a `.vercelignore`).
 
-This project already implements the following security controls.
+## Rules for testing
 
-### Backend
+- Only test against your own accounts and data. Never read, change or delete another student's information.
+- Don't run denial-of-service attacks or automated floods against the live site.
+- Give us reasonable time to fix a problem before talking about it publicly.
 
-- Passwords are hashed with **bcrypt** before storage
-- Authentication uses **JWT** access + refresh tokens delivered via **HTTP-only, Secure, SameSite cookies**
-- Refresh tokens are **rotated** on use; reuse beyond a 60s grace window revokes the entire token family
-- Sessions are tracked in MongoDB (`refresh_sessions`) with expiry (`expiresAt`)
-- **Helmet** sets secure HTTP headers
-- **CORS** is restricted to configured origins (`CORS_ORIGINS`); wildcard `*` is never used with credentials
-- **express-rate-limit** protects auth endpoints (configurable via `RATE_LIMIT_ENABLED`)
-- Request body size is limited to `10kb`
-- **Sanitize middleware** strips `$`-prefixed keys to prevent NoSQL injection
-- All request bodies are validated with **Zod** DTOs before reaching services
-- Structured logging via **Pino** never logs secrets, tokens, or passwords
-- Environment variables are validated at startup (`api/config/env.ts`)
+## Out of scope
 
-### Frontend
+- Problems in third-party packages (please report those to the package itself; we track them with `npm audit`)
+- Attacks that need physical access to someone's device, or social engineering
+- The in-memory rate-limit counts resetting when the server restarts (a known, documented limit)
 
-- Tokens are never stored in `localStorage`; cookies are managed by the backend
-- All API traffic goes through `httpClient.ts` (handles auth, refresh, error normalization)
-- Raw backend errors are mapped to friendly messages via `getFriendlyErrorMessage()` (no internal details leaked to users)
-- TypeScript strict mode
-
-## Disclosure Policy
-
-- Please give the maintainers reasonable time to fix the issue before public disclosure.
-- Please do not exploit the vulnerability beyond what is necessary to demonstrate it.
-- Please do not access, modify, or delete data that does not belong to you.
-
-## Out of Scope
-
-- Vulnerabilities in third-party dependencies (report those upstream; we track them via `npm audit`)
-- Issues requiring physical access to a user's device
-- Social engineering
-- Denial of service against local development setups
-
-Thank you for helping keep this project and its users safe.
+Thank you for helping keep CVUS and its students safe.

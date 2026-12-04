@@ -13,7 +13,7 @@ npm run build        # Compile TypeScript
 npm run start        # Start production server
 npm run seed:admin   # Seed admin account
 npm run lint         # ESLint
-npm test             # Jest (no test suite included)
+npm test             # Jest + Supertest (tests in backend/tests)
 ```
 
 ## Architecture
@@ -68,5 +68,5 @@ All API errors must follow this shape (enforced in `api/middleware/errorHandler.
 
 ## Testing
 
-- Jest + Supertest tooling is available; refresh rotation/grace/reuse tests live in `backend/tests/`
+- Jest + Supertest tests live in `backend/tests/`: applications, decisions and letters, email templates, rate limits, auth and refresh-token rotation
 - When adding tests, place them in `backend/tests/` and assert against the error shape above
