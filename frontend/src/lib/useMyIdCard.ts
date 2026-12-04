@@ -26,7 +26,8 @@ export function idCardFromApplication(app: Application, photoUrl?: string): IdCa
       ['Address', app.address],
       ['Email', app.email]
     ],
-    contactNumber: app.contactNumber.replace(/^(d{4})(d{3})(d{4})$/, '$1 $2 $3')
+    // 09171234567 -> 0917 123 4567
+    contactNumber: app.contactNumber.replace(/^(\d{4})(\d{3})(\d{4})$/, '$1 $2 $3')
   };
 }
 
